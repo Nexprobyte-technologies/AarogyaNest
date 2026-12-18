@@ -1,0 +1,23 @@
+{
+  "name": "aarogyanest-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AarogyaNest REST API - Node.js + PostgreSQL",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "db:setup": "node src/db/setup.js",
+    "db:seed": "node src/db/seed.js",
+    "db:reset": "node src/db/setup.js && node src/db/seed.js",
+    "smoke": "node scripts/smoke-test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}

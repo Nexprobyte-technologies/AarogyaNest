@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.pgdata/
+*.log
+.DS_Store
+.expo/
+admin-web/dist/
+mobile/.expo/

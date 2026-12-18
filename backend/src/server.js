@@ -1,0 +1,44 @@
+import { createApp } from './app.js';
+import { config } from './config.js';
+import { pool } from './db/pool.js';
+
+const app = createApp();
+
+async function start() {
+  try {
+    await pool.query('SELECT 1');
+  } catch (err) {
+    console.error('[db] PostgreSQL is not reachable:', err.message);
+    console.error('[db] Check DATABASE_URL in backend/.env and make sure the database is running.');
+    process.exit(1);
+  }
+
+  const server = app.listen(config.port, () => {
+    console.log(`[api] AarogyaNest API running at http://localhost:${config.port}`);
+    console.log(`[api] Health check: http://localhost:${config.port}/api/health`);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`[api] Port ${config.port} is already in use by another process.`);
+      console.error(`[api] Stop the other backend (or change PORT in backend/.env), then start again.`);
+      console.error(`[api] Windows: netstat -ano | findstr :${config.port}  then  taskkill /PID <pid> /F`);
+    } else {
+      console.error('[api] Server error:', err.message);
+    }
+    process.exit(1);
+  });
+
+  const shutdown = async (signal) => {
+    console.log(`\n[api] ${signal} received, shutting down...`);
+    server.close(async () => {
+      await pool.end().catch(() => {});
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 5000).unref();
+  };
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+start();
