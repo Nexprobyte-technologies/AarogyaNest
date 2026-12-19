@@ -71,7 +71,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
       {toast ? (
-        <View pointerEvents="none" style={[styles.toastWrap, { bottom: Math.max(insets.bottom, 12) + 68 }]}>
+        <View pointerEvents="none" style={[styles.toastWrap, { bottom: Math.max(insets.bottom, 20) }]}>
           <View style={[styles.toast, { backgroundColor: tint.bg }]}>
             <Ionicons name={tint.icon} size={18} color={tint.fg} />
             <Text style={{ color: tint.fg, fontWeight: '700', fontSize: 13.5, flex: 1, lineHeight: 18 }}>

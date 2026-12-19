@@ -200,7 +200,7 @@ export default function VoiceControl() {
     if (!recognition) {
       setStatus(
         moduleUnavailable
-          ? 'Voice commands need the AarogyaNest development app. Run npm run android to install it.'
+          ? 'Voice recognition is not included in Expo Go. Install the AarogyaNest development build to use microphone commands.'
           : 'Voice recognition is not ready yet. Please try again.',
       );
       return;
@@ -241,7 +241,7 @@ export default function VoiceControl() {
         style={({ pressed }) => ({
           position: 'absolute',
           right: 18,
-          bottom: Math.max(insets.bottom, 12) + 108,
+          bottom: Math.max(insets.bottom, 12) + 148,
           width: 56,
           height: 56,
           borderRadius: 28,
@@ -315,6 +315,27 @@ export default function VoiceControl() {
               <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 20, marginBottom: 12 }}>
                 Tap the microphone and say a command. AarogyaNest listens only after you start it.
               </Text>
+
+              {moduleUnavailable ? (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'flex-start',
+                    gap: 8,
+                    padding: 12,
+                    borderRadius: 13,
+                    backgroundColor: c.surface2,
+                    borderWidth: 1,
+                    borderColor: c.border,
+                    marginBottom: 12,
+                  }}
+                >
+                  <Ionicons name="information-circle-outline" size={18} color={c.primary} />
+                  <Text style={{ flex: 1, color: c.muted, fontSize: 12.5, lineHeight: 18 }}>
+                    Voice recognition is not included in Expo Go. Install the AarogyaNest development build to use microphone commands.
+                  </Text>
+                </View>
+              ) : null}
 
               <Pressable
                 accessibilityRole="button"

@@ -1,9 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
+const metroHost = Constants.expoConfig?.hostUri?.replace(/:\d+$/, '');
+const androidHost = Constants.isDevice ? metroHost || 'localhost' : '10.0.2.2';
 const DEFAULT_BASE =
   process.env.EXPO_PUBLIC_API_URL ||
-  (Platform.OS === 'android' ? 'http://10.0.2.2:4000/api' : 'http://localhost:4000/api');
+  (Platform.OS === 'android' ? `http://${androidHost}:4000/api` : 'http://localhost:4000/api');
 const BASE_KEY = 'aarogyanest_api_base';
 const TOKEN_KEY = 'aarogyanest_token';
 
@@ -71,9 +74,14 @@ export async function loadStoredSettings() {
       Platform.OS === 'android' &&
       !process.env.EXPO_PUBLIC_API_URL &&
       /^https?:\/\/(?:localhost|127\.0\.0\.1):4000\/api$/i.test(normalized);
+    const isLegacyAndroidEmulatorHost =
+      Platform.OS === 'android' &&
+      Constants.isDevice &&
+      !process.env.EXPO_PUBLIC_API_URL &&
+      /^https?:\/\/10\.0\.2\.2:4000\/api$/i.test(normalized);
 
-    apiBase = isLegacyAndroidLoopback ? DEFAULT_BASE : normalized;
-    if (isLegacyAndroidLoopback) await AsyncStorage.setItem(BASE_KEY, apiBase);
+    apiBase = isLegacyAndroidLoopback || isLegacyAndroidEmulatorHost ? DEFAULT_BASE : normalized;
+    if (isLegacyAndroidLoopback || isLegacyAndroidEmulatorHost) await AsyncStorage.setItem(BASE_KEY, apiBase);
   } catch {
     /* ignore */
   }
