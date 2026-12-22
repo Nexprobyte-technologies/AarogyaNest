@@ -106,7 +106,7 @@ export default function RoleSelectScreen({ params = {} }) {
   };
 
   return (
-    <Screen contentStyle={{ gap: 18, paddingTop: 50 }}>
+    <Screen contentStyle={{ gap: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {nav.canGoBack ? (
           <IconButton name="arrow-back" onPress={() => nav.goBack()} accessibilityLabel="Back to landing page" />

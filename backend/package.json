@@ -5,7 +5,9 @@
   "type": "module",
   "description": "AarogyaNest REST API - Node.js + PostgreSQL",
   "scripts": {
+    "predev": "node scripts/start-local-db.js",
     "dev": "node --watch src/server.js",
+    "prestart": "node scripts/start-local-db.js",
     "start": "node src/server.js",
     "db:setup": "node src/db/setup.js",
     "db:seed": "node src/db/seed.js",

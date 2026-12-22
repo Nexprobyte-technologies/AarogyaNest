@@ -53,7 +53,7 @@ npm run install:all
 
 ### 2. Start PostgreSQL
 
-The repo ships with a local cluster in `.pgdata` configured for port `55432` with trust auth for user `postgres` and database `aarogyanest`.
+The repo ships with a local cluster in `.pgdata` configured for port `55432` with trust auth for user `postgres` and database `aarogyanest`. The backend `npm run dev` and `npm start` commands automatically start this cluster if it is stopped.
 
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe" -D .pgdata -o "-p 55432" -l .pgdata\server.log start
