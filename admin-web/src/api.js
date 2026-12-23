@@ -30,7 +30,7 @@ export class ApiError extends Error {
 }
 
 /**
- * Small fetch wrapper for the AarogyaNest API.
+ * Small fetch wrapper for the Trunestt API.
  * - Adds the admin Bearer token automatically.
  * - Unwraps `{ success, data }` and throws ApiError for `{ success:false, error }`.
  * - Broadcasts a 401 (expired token) so the app can return to the login screen.
@@ -50,7 +50,7 @@ export async function api(path, { method = 'GET', body, token, signal } = {}) {
     });
   } catch (err) {
     if (err?.name === 'AbortError') throw err;
-    throw new ApiError('Cannot reach the AarogyaNest server. Is the backend running on port 4000?', 'NETWORK_ERROR', 0);
+    throw new ApiError('Cannot reach the Trunestt server. Is the backend running on port 4000?', 'NETWORK_ERROR', 0);
   }
 
   let payload = null;

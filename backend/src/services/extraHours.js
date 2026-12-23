@@ -69,7 +69,7 @@ export async function decideExtraRequest({ requestId, approve, decidedBy, actorN
     const eventNote = approve
       ? `${reqRow.hours} extra hour(s) approved (+₹${reqRow.amount}). ${note || reqRow.reason}`.trim()
       : `Extra hours request rejected. ${note || reqRow.reason}`.trim();
-    await addBookingEvent(client, reqRow.booking_id, `Extra Hours ${status}`, eventNote, actorName || 'AarogyaNest');
+    await addBookingEvent(client, reqRow.booking_id, `Extra Hours ${status}`, eventNote, actorName || 'Trunestt');
 
     await notifyUser(
       client,

@@ -29,7 +29,7 @@ const PAGE_META = {
   '/services': { title: 'Services & Voice', subtitle: 'Manage the MedAlpha, Clean Care and Physio Care catalogue' },
   '/vendors': { title: 'Vendors', subtitle: 'Approve partners, manage subscriptions and access' },
   '/staff': { title: 'Staff', subtitle: 'Field staff, skills, availability and login access' },
-  '/customers': { title: 'Customers', subtitle: 'Everyone who books through the AarogyaNest app' },
+  '/customers': { title: 'Customers', subtitle: 'Everyone who books through the Trunestt app' },
   '/subscriptions': { title: 'Subscriptions & Plans', subtitle: 'Vendor plans, active subscriptions and payment history' },
   '/extra-hours': { title: 'Extra Hours', subtitle: 'Approve or reject staff requests for additional hours' },
   '/patient-reports': { title: 'Patient Reports', subtitle: 'Health updates submitted by staff after visits' },
@@ -107,7 +107,7 @@ export default function Layout() {
               <HeartPulse size={20} />
             </span>
             <span>
-              AarogyaNest
+              Trunestt
               <small>Admin Console</small>
             </span>
           </div>

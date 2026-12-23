@@ -162,7 +162,7 @@ export default function Customers() {
         <div className="card-head">
           <div className="grow">
             <div className="card-title">Customers</div>
-            <div className="card-sub">Accounts created from the AarogyaNest customer app, with booking count and lifetime value.</div>
+            <div className="card-sub">Accounts created from the Trunestt customer app, with booking count and lifetime value.</div>
           </div>
           <button type="button" className="btn btn-sm btn-outline" onClick={load} disabled={loading}>
             {loading ? <span className="spinner sm" /> : <RefreshCw size={14} />} Refresh

@@ -70,7 +70,7 @@ export function AuthProvider({ children }) {
       if (data.user?.role === 'admin') {
         api('/auth/logout', { method: 'POST', token: data.token }).catch(() => {});
         throw new ApiError(
-          'Admin accounts sign in through the AarogyaNest Admin Web Panel.',
+          'Admin accounts sign in through the Trunestt Admin Web Panel.',
           'ADMIN_WEB_ONLY',
           403,
         );

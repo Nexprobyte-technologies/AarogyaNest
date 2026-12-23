@@ -1,4 +1,4 @@
--- AarogyaNest database schema (PostgreSQL 13+)
+-- Trunestt database schema (PostgreSQL 13+)
 -- Run with: npm run db:setup
 -- WARNING: this file recreates every table (demo friendly reset).
 

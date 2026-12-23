@@ -325,7 +325,7 @@ export default function StaffDutiesScreen() {
                       {b.serviceName}
                     </Text>
                     <Text style={{ fontSize: 12.3, color: c.muted, marginTop: 2 }}>
-                      {[b.categoryLabel, b.groupName].filter(Boolean).join(' · ') || 'AarogyaNest service'}
+                      {[b.categoryLabel, b.groupName].filter(Boolean).join(' · ') || 'Trunestt service'}
                     </Text>
                   </View>
 
@@ -466,7 +466,7 @@ export default function StaffDutiesScreen() {
               <View>
                 <Text style={{ fontSize: 15.5, fontWeight: '800', color: c.text }}>{b.serviceName}</Text>
                 <Text style={{ fontSize: 12.3, color: c.muted, marginTop: 2 }}>
-                  {[b.categoryLabel, b.groupName].filter(Boolean).join(' · ') || 'AarogyaNest service'}
+                  {[b.categoryLabel, b.groupName].filter(Boolean).join(' · ') || 'Trunestt service'}
                 </Text>
               </View>
               <View style={{ gap: 5 }}>

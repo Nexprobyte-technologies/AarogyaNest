@@ -41,7 +41,7 @@ export default function Login() {
             <HeartPulse size={21} />
           </span>
           <span>
-            AarogyaNest
+            Trunestt
             <small>Admin Console</small>
           </span>
         </div>
@@ -51,7 +51,7 @@ export default function Login() {
           </h1>
           <p>
             Manage MedAlpha healthcare, Clean Care and Physio Care bookings, approve vendors, allocate staff, track subscriptions and
-            review patient reports — all from one console connected to the AarogyaNest API.
+            review patient reports — all from one console connected to the Trunestt API.
           </p>
           <div className="hero-points">
             {POINTS.map((p) => (
@@ -62,7 +62,7 @@ export default function Login() {
             ))}
           </div>
         </div>
-        <div className="login-hero-foot">© {new Date().getFullYear()} AarogyaNest • Node.js + PostgreSQL backend</div>
+        <div className="login-hero-foot">© {new Date().getFullYear()} Trunestt • Node.js + PostgreSQL backend</div>
       </div>
 
       <div className="login-panel">

@@ -46,7 +46,7 @@ function Root() {
         >
           <Ionicons name="heart" size={34} color={c.onPrimary} />
         </View>
-        <Text style={{ fontSize: 22, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>AarogyaNest</Text>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>Trunestt</Text>
         <Text style={{ fontSize: 13, color: c.muted }}>Care at home, on your terms</Text>
         <ActivityIndicator color={c.primary} style={{ marginTop: 10 }} />
       </View>

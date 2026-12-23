@@ -399,7 +399,7 @@ export function BookingScreen({ params = {} }) {
 
               {active && m.key === 'Wallet' ? (
                 <Text style={{ fontSize: 12.5, color: c.muted, lineHeight: 18 }}>
-                  Paid instantly from your AarogyaNest Wallet. A payment reference is generated right away.
+                  Paid instantly from your Trunestt Wallet. A payment reference is generated right away.
                 </Text>
               ) : null}
 

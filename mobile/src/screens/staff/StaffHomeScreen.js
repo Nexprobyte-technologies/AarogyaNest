@@ -356,7 +356,7 @@ export default function StaffHomeScreen() {
         tone="blue"
         icon="lock-closed-outline"
         title="Customer payment details stay private"
-        text="Staff accounts never see booking prices, payment methods or customer billing. AarogyaNest handles all payments — you focus on great care."
+        text="Staff accounts never see booking prices, payment methods or customer billing. Trunestt handles all payments — you focus on great care."
       />
 
       <Notice

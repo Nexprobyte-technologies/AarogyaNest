@@ -1,4 +1,4 @@
-# AarogyaNest
+# Trunestt
 
 Full-stack care-at-home platform built from the single-file prototype:
 
@@ -138,7 +138,7 @@ npm run dev:mobile      # starts Metro for the installed development build
 | iOS simulator | `http://localhost:4000/api` |
 | Physical phone (same Wi-Fi) | `http://<your-computer-LAN-IP>:4000/api` (allow Node through the firewall) |
 
-On Android 17 or newer, allow the AarogyaNest development app's **Local network access** permission so it can reach Metro and the API.
+On Android 17 or newer, allow the Trunestt development app's **Local network access** permission so it can reach Metro and the API.
 
 You can override it in any of three ways:
 
@@ -180,8 +180,8 @@ Phone numbers can also be used to sign in (e.g. `98765 43210` for the demo custo
 - **Role select → login / register** for Customer, Vendor Partner, Staff Partner; persist session; one-tap demo sign-in.
 - **Home** loads categories from `GET /api/catalog/categories` (MedAlpha, Clean Care, Physio Care with live group/service counts).
 - **Step-by-step booking:** category → groups (`/catalog/categories/:slug/groups`) → services (`/catalog/groups/:id/services`) → service detail → booking form.
-- **Voice control and assistance in 6 languages:** the global microphone button listens only after the user starts it, navigates to role-appropriate screens, and speaks feedback in the selected language. The device's speech-recognition service processes audio and may use the network; AarogyaNest does not save recordings. Booking, payment, and account-changing actions still require on-screen confirmation. Service detail also calls `GET /api/catalog/services/:id/voice?lang=ta|en|ml|kn|te|hi` and speaks the returned text with `expo-speech`.
-- **Booking form:** date chips (next 7 days), time slots, address, staff preference (`Any / Male / Female`), payment method from `GET /api/catalog/config` (UPI, Card, AarogyaNest Wallet, Cash After Service), fare summary with platform fee (₹49 default), then `POST /api/bookings`.
+- **Voice control and assistance in 6 languages:** the global microphone button listens only after the user starts it, navigates to role-appropriate screens, and speaks feedback in the selected language. The device's speech-recognition service processes audio and may use the network; Trunestt does not save recordings. Booking, payment, and account-changing actions still require on-screen confirmation. Service detail also calls `GET /api/catalog/services/:id/voice?lang=ta|en|ml|kn|te|hi` and speaks the returned text with `expo-speech`.
+- **Booking form:** date chips (next 7 days), time slots, address, staff preference (`Any / Male / Female`), payment method from `GET /api/catalog/config` (UPI, Card, Trunestt Wallet, Cash After Service), fare summary with platform fee (₹49 default), then `POST /api/bookings`.
 - **My bookings & live tracking:** status filters, booking detail (`GET /api/bookings/:id/track`) with event timeline, payment summary, patient reports, cancel while `Booked`/`Staff Assigned` (`POST /api/bookings/:id/cancel`).
 - **Notifications:** list, unread filter, mark one/all read, unread badge.
 - **Theme:** light and dark green theme persisted locally.

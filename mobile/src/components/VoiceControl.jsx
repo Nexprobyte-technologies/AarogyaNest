@@ -13,7 +13,7 @@ import { useNav, homeFor } from '../navigation/NavContext.js';
 import { useTheme } from '../theme/ThemeContext.js';
 
 const SCREEN_TITLES = {
-  Landing: 'AarogyaNest',
+  Landing: 'Trunestt',
   Onboarding: 'Getting started',
   RoleSelect: 'Choose your account type',
   Login: 'Sign in',
@@ -143,7 +143,7 @@ export default function VoiceControl() {
       }
 
       if (command === 'readScreen') {
-        speakFeedback(SCREEN_TITLES[nav.current?.name] || 'AarogyaNest');
+        speakFeedback(SCREEN_TITLES[nav.current?.name] || 'Trunestt');
         return;
       }
 
@@ -200,7 +200,7 @@ export default function VoiceControl() {
     if (!recognition) {
       setStatus(
         moduleUnavailable
-          ? 'Voice recognition is not included in Expo Go. Install the AarogyaNest development build to use microphone commands.'
+          ? 'Voice recognition is not included in Expo Go. Install the Trunestt development build to use microphone commands.'
           : 'Voice recognition is not ready yet. Please try again.',
       );
       return;
@@ -230,7 +230,7 @@ export default function VoiceControl() {
     setOpen(false);
   }, [listening]);
 
-  const screenName = SCREEN_TITLES[nav.current?.name] || 'AarogyaNest';
+  const screenName = SCREEN_TITLES[nav.current?.name] || 'Trunestt';
 
   return (
     <>
@@ -313,7 +313,7 @@ export default function VoiceControl() {
               </View>
 
               <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 20, marginBottom: 12 }}>
-                Tap the microphone and say a command. AarogyaNest listens only after you start it.
+                Tap the microphone and say a command. Trunestt listens only after you start it.
               </Text>
 
               {moduleUnavailable ? (
@@ -332,7 +332,7 @@ export default function VoiceControl() {
                 >
                   <Ionicons name="information-circle-outline" size={18} color={c.primary} />
                   <Text style={{ flex: 1, color: c.muted, fontSize: 12.5, lineHeight: 18 }}>
-                    Voice recognition is not included in Expo Go. Install the AarogyaNest development build to use microphone commands.
+                    Voice recognition is not included in Expo Go. Install the Trunestt development build to use microphone commands.
                   </Text>
                 </View>
               ) : null}
@@ -406,7 +406,7 @@ export default function VoiceControl() {
               </View>
 
               <Text style={{ color: c.faint, fontSize: 11.5, lineHeight: 17 }}>
-                Your device speech service may use the network. AarogyaNest does not store voice recordings. Confirm bookings, payments and account changes on screen.
+                Your device speech service may use the network. Trunestt does not store voice recordings. Confirm bookings, payments and account changes on screen.
               </Text>
             </ScrollView>
           </View>

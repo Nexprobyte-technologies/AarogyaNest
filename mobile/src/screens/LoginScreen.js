@@ -369,7 +369,7 @@ export default function LoginScreen({ params = {} }) {
       </Animated.View>
 
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 5, marginTop: 4 }}>
-        <Text style={{ fontSize: 13, color: c.muted }}>New to AarogyaNest?</Text>
+        <Text style={{ fontSize: 13, color: c.muted }}>New to Trunestt?</Text>
         <LinkText onPress={() => nav.push('Register', { portal })}>Create an account</LinkText>
       </View>
     </Screen>

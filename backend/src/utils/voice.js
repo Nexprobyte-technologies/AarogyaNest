@@ -6,7 +6,7 @@ import { LANG_CODES } from './languages.js';
  * localized explanation with name, duration and price.
  */
 export function generateVoiceText(service, lang = 'en') {
-  const name = service.name || 'AarogyaNest service';
+  const name = service.name || 'Trunestt service';
   const duration = service.duration || '60 min';
   const price = Number(service.price) || 0;
 

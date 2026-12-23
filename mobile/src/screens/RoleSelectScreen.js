@@ -84,7 +84,7 @@ export default function RoleSelectScreen({ params = {} }) {
       await api('/health', { token: null, baseUrl: candidate });
       const saved = await setApiBase(candidate);
       setBase(saved);
-      setTestResult({ ok: true, text: `Connected to the AarogyaNest API at ${saved}` });
+      setTestResult({ ok: true, text: `Connected to the Trunestt API at ${saved}` });
       show('Server connected and saved.');
     } catch (err) {
       setTestResult({ ok: false, text: err?.message || 'Could not reach that server.' });
@@ -124,7 +124,7 @@ export default function RoleSelectScreen({ params = {} }) {
           <Ionicons name="heart" size={22} color={c.onPrimary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 19, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>AarogyaNest</Text>
+          <Text style={{ fontSize: 19, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>Trunestt</Text>
           <Text style={{ fontSize: 12, color: c.muted }}>Care at home, on your terms</Text>
         </View>
         <ThemeButton />
@@ -232,7 +232,7 @@ export default function RoleSelectScreen({ params = {} }) {
         </View>
       ) : (
         <View style={{ alignItems: 'center', gap: 6, marginTop: 2 }}>
-          <Text style={{ fontSize: 13, color: c.muted }}>New to AarogyaNest?</Text>
+          <Text style={{ fontSize: 13, color: c.muted }}>New to Trunestt?</Text>
           <LinkText onPress={() => nav.push('Register', { portal: 'customer' })} style={{ fontSize: 14 }}>
             Create a customer or partner account
           </LinkText>
@@ -268,7 +268,7 @@ export default function RoleSelectScreen({ params = {} }) {
         visible={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         title="Server settings"
-        subtitle="Point the app at your AarogyaNest backend"
+        subtitle="Point the app at your Trunestt backend"
         footer={
           <View style={{ gap: 8 }}>
             <Button title="Test & save" icon="checkmark-circle-outline" onPress={testAndSave} loading={testing} />

@@ -181,7 +181,7 @@ router.post(
         [row.id],
       );
       await addBookingEvent(client, row.id, 'Completed', `${req.staff.name} punched out and completed the service.`, req.staff.name);
-      await notifyUser(client, row.customer_id, `Booking ${row.code} completed`, `${row.service_name} was completed. Thank you for choosing AarogyaNest.`);
+      await notifyUser(client, row.customer_id, `Booking ${row.code} completed`, `${row.service_name} was completed. Thank you for choosing Trunestt.`);
     });
     return ok(res, mapBooking(await fetchBookingRowByRef(row.id), STAFF_VIEW));
   }),

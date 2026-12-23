@@ -184,7 +184,7 @@ function parseServiceInput(body) {
     groupId,
     duration: clean(body.duration) || '60 min',
     rating: body.rating === undefined ? 4.8 : Math.min(5, Math.max(1, toNum(body.rating, 4.8))),
-    description: clean(body.description) || 'New AarogyaNest service added by Admin.',
+    description: clean(body.description) || 'New Trunestt service added by Admin.',
     active: body.active === undefined ? true : toBool(body.active),
     voice: body.voice && typeof body.voice === 'object' ? body.voice : {},
   };

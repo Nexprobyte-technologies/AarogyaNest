@@ -42,7 +42,7 @@ export function createApp() {
     res.json({
       success: true,
       data: {
-        name: 'AarogyaNest API',
+        name: 'Trunestt API',
         version: '1.0.0',
         docs: 'See README.md for the endpoint overview.',
         health: '/api/health',

@@ -14,7 +14,7 @@ const VOICE_ACCESS_KEY = 'aarogyanest_voice_enabled';
 const STEPS = [
   { title: 'Choose your language', subtitle: 'Pick the language you feel most comfortable with.' },
   { title: 'Voice assistance', subtitle: 'Listen to service information in your selected language.' },
-  { title: 'Ready to begin', subtitle: 'Review your choices and continue to AarogyaNest.' },
+  { title: 'Ready to begin', subtitle: 'Review your choices and continue to Trunestt.' },
 ];
 
 export default function OnboardingScreen() {

@@ -1,5 +1,5 @@
 /**
- * AarogyaNest demo seed.
+ * Trunestt demo seed.
  * Run with: npm run db:seed  (after npm run db:setup)
  *
  * Creates every record through normal SQL INSERTs — the apps read all of this
@@ -236,7 +236,7 @@ const SERVICES = [
 // -------------------------------------------------------------- users / vendors
 const USERS = [
   // admins
-  { key: 'admin', role: 'admin', partnerType: null, name: 'AarogyaNest Admin', phone: '+91 90000 10001', email: 'admin@aarogyanest.in', city: 'Tiruppur', address: 'AarogyaNest HQ, Tiruppur', createdOffset: 180 },
+  { key: 'admin', role: 'admin', partnerType: null, name: 'Trunestt Admin', phone: '+91 90000 10001', email: 'admin@aarogyanest.in', city: 'Tiruppur', address: 'Trunestt HQ, Tiruppur', createdOffset: 180 },
   // customers
   { key: 'kavitha', role: 'customer', partnerType: null, name: 'Kavitha S', phone: '+91 98765 43210', email: 'customer@aarogyanest.in', city: 'Avanashi', address: '12, Anna Nagar, Avanashi, Tiruppur - 641654', createdOffset: 120 },
   { key: 'meena', role: 'customer', partnerType: null, name: 'Meena R', phone: '+91 98765 43211', email: 'meena@aarogyanest.in', city: 'Avanashi', address: '45, Gandhi Road, Avanashi, Tiruppur - 641654', createdOffset: 60 },
@@ -289,7 +289,7 @@ const STAFF = [
 ];
 
 const PLANS = [
-  { id: 'monthly', name: 'Monthly', price: 499, months: 1, description: 'Try AarogyaNest with full access — renew every month.', sort: 1 },
+  { id: 'monthly', name: 'Monthly', price: 499, months: 1, description: 'Try Trunestt with full access — renew every month.', sort: 1 },
   { id: 'quarterly', name: 'Quarterly', price: 1299, months: 3, description: 'Save ₹198 compared to monthly billing. Most popular.', sort: 2 },
   { id: 'yearly', name: 'Yearly', price: 4999, months: 12, description: 'Best value — 2 months free plus priority leads.', sort: 3 },
 ];
@@ -297,19 +297,19 @@ const PLANS = [
 const TEMPLATES = [
   {
     key: 'booking', title: 'Booking Confirmed',
-    body: 'Hi {name}, your {service} booking {code} is confirmed for {date} at {time}. Total: ₹{amount}. Track it in the AarogyaNest app. — Team AarogyaNest',
+    body: 'Hi {name}, your {service} booking {code} is confirmed for {date} at {time}. Total: ₹{amount}. Track it in the Trunestt app. — Team Trunestt',
   },
   {
     key: 'assign', title: 'Staff Assigned',
-    body: 'Hi {name}, {staff} has been assigned to your {service} booking {code} on {date} at {time}. They will reach your address shortly. — Team AarogyaNest',
+    body: 'Hi {name}, {staff} has been assigned to your {service} booking {code} on {date} at {time}. They will reach your address shortly. — Team Trunestt',
   },
   {
     key: 'reminder', title: 'Service Reminder',
-    body: 'Reminder: Hi {name}, your {service} ({code}) is scheduled for {date} at {time}. Please keep the service area ready. — Team AarogyaNest',
+    body: 'Reminder: Hi {name}, your {service} ({code}) is scheduled for {date} at {time}. Please keep the service area ready. — Team Trunestt',
   },
   {
     key: 'payment', title: 'Payment Receipt',
-    body: 'Hi {name}, we received ₹{amount} for booking {code} ({service}) via {method}. Payment ID: {paymentId}. Thank you for choosing AarogyaNest!',
+    body: 'Hi {name}, we received ₹{amount} for booking {code} ({service}) via {method}. Payment ID: {paymentId}. Thank you for choosing Trunestt!',
   },
 ];
 
@@ -730,14 +730,14 @@ async function seed() {
     // ------------------------------------------------------------ notifications
     const notifications = [
       // Kavitha (customer)
-      ['kavitha', 'Booking AN-2860 completed', 'Dressing & Wound Care was completed. Thank you for choosing AarogyaNest.', true, at(-20, 10, 46)],
+      ['kavitha', 'Booking AN-2860 completed', 'Dressing & Wound Care was completed. Thank you for choosing Trunestt.', true, at(-20, 10, 46)],
       ['kavitha', 'Patient report ready • AN-2860', 'Dressing & Wound Care: condition Healing well.', true, at(-20, 10, 56)],
       ['kavitha', 'Booking AN-2801 confirmed', 'BP & Sugar Check • ' + dayString(2) + ' 05:00 PM • Total ₹248', true, at(-2, 11, 6)],
       ['kavitha', 'Booking AN-2820 confirmed', 'General Nursing Care (12 hrs) • ' + dayString(0) + ' 11:00 AM • Total ₹1548', false, at(-1, 17, 46)],
       ['kavitha', 'Booking AN-2820: staff assigned', 'Ramesh K will serve you for General Nursing Care (12 hrs).', false, at(-1, 18, 21)],
       // Meena (customer)
       ['meena', 'Booking AN-2835 confirmed', 'Post-Surgery Recovery Care • ' + dayString(-3) + ' 09:00 AM • Total ₹1060', true, at(-4, 20, 16)],
-      ['meena', 'Booking AN-2835 completed', 'Post-Surgery Recovery Care was completed. Thank you for choosing AarogyaNest.', true, at(-3, 17, 11)],
+      ['meena', 'Booking AN-2835 completed', 'Post-Surgery Recovery Care was completed. Thank you for choosing Trunestt.', true, at(-3, 17, 11)],
       ['meena', 'Patient report ready • AN-2835', 'Post-Surgery Recovery Care: condition Stable & recovering.', true, at(-3, 17, 31)],
       ['meena', 'Booking AN-2841 confirmed', 'Elderly Care Attendant (8 hrs) • ' + dayString(1) + ' 10:00 AM • Total ₹848', false, at(-1, 9, 16)],
       // Karthik (customer)
@@ -756,7 +756,7 @@ async function seed() {
       // Staff — Ramesh
       ['staff-ramesh', 'New duty assigned • AN-2820', 'General Nursing Care (12 hrs) • ' + dayString(0) + ' 11:00 AM • 12, Anna Nagar, Avanashi, Tiruppur - 641654', false, at(-1, 18, 22)],
       // Staff — Divya
-      ['staff-divya', 'Welcome to AarogyaNest Partner', 'Accept available work from the Works tab. Call support if you need help.', true, at(-5, 10, 0)],
+      ['staff-divya', 'Welcome to Trunestt Partner', 'Accept available work from the Works tab. Call support if you need help.', true, at(-5, 10, 0)],
       // Admin
       ['admin', 'Vendor approval pending', 'MoveWell Physio & Rehab is waiting for admin approval.', false, at(-3, 11, 1)],
       ['admin', 'Vendor approval pending', 'QuickCare Diagnostics was blocked by admin.', true, at(-29, 12, 0)],

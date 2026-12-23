@@ -14,7 +14,7 @@ async function start() {
   }
 
   const server = app.listen(config.port, () => {
-    console.log(`[api] AarogyaNest API running at http://localhost:${config.port}`);
+    console.log(`[api] Trunestt API running at http://localhost:${config.port}`);
     console.log(`[api] Health check: http://localhost:${config.port}/api/health`);
   });
 

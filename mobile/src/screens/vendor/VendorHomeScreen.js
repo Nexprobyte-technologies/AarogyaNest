@@ -216,7 +216,7 @@ export default function VendorHomeScreen() {
         <EmptyState
           icon="lock-closed-outline"
           title="Vendor account blocked"
-          text="Your vendor account has been blocked by the AarogyaNest admin. Please contact support to restore access."
+          text="Your vendor account has been blocked by the Trunestt admin. Please contact support to restore access."
           action={
             <Button title="Sign out" variant="outline" size="sm" full={false} icon="log-out-outline" onPress={() => logout()} />
           }
@@ -288,7 +288,7 @@ export default function VendorHomeScreen() {
             tone="amber"
             icon="hourglass-outline"
             title="Pending admin approval"
-            text="Your vendor account is awaiting approval from the AarogyaNest admin. You can subscribe now — approval usually happens quickly."
+            text="Your vendor account is awaiting approval from the Trunestt admin. You can subscribe now — approval usually happens quickly."
           />
         ) : null}
 

@@ -405,7 +405,7 @@ export function ServiceDetailScreen({ params = {} }) {
     >
       <Header
         title={service.groupName || 'Service details'}
-        subtitle={service.categoryLabel || 'AarogyaNest service'}
+        subtitle={service.categoryLabel || 'Trunestt service'}
         right={<ThemeButton />}
       />
 

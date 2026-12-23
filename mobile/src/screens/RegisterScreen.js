@@ -30,7 +30,7 @@ const TYPE_META = {
   },
   vendor: {
     title: 'Vendor partner account',
-    note: 'After signing up, choose a subscription plan. New vendor accounts are reviewed by the AarogyaNest admin.',
+    note: 'After signing up, choose a subscription plan. New vendor accounts are reviewed by the Trunestt admin.',
     color: 'blue',
     icon: 'storefront-outline',
   },
@@ -139,7 +139,7 @@ export default function RegisterScreen({ params = {} }) {
     <Screen contentStyle={{ gap: 14 }}>
       <Header
         title="Create your account"
-        subtitle="Join AarogyaNest as a customer or partner"
+        subtitle="Join Trunestt as a customer or partner"
         right={<ThemeButton />}
       />
 

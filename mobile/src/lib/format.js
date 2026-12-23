@@ -150,7 +150,7 @@ export const PAYMENT_METHODS = [
   },
   {
     key: 'Wallet',
-    label: 'AarogyaNest Wallet',
+    label: 'Trunestt Wallet',
     icon: 'wallet-outline',
     hint: 'Instant payment from your wallet',
   },

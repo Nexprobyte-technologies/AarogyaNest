@@ -137,7 +137,7 @@ export default function CustomerHomeScreen() {
         <EmptyState
           icon="medical-outline"
           title="No services available"
-          text="The AarogyaNest team is updating the catalogue. Please check back soon."
+          text="The Trunestt team is updating the catalogue. Please check back soon."
           action={
             <Button
               title="Refresh"

@@ -83,7 +83,7 @@ export const requireVendor = (req, _res, next) => {
   }
   if (!req.vendor) throw new ApiError(404, 'VENDOR_NOT_FOUND', 'Vendor profile not found.');
   if (req.vendor.status === 'Blocked') {
-    throw forbidden('Your vendor account is blocked. Contact AarogyaNest admin.');
+    throw forbidden('Your vendor account is blocked. Contact Trunestt admin.');
   }
   next();
 };

@@ -52,7 +52,7 @@ export default function CustomerSettingsScreen() {
 
   return (
     <Screen footer={<CustomerTabs active="settings" />}>
-      <Header title="Settings" subtitle="Personalize how AarogyaNest works for you" right={<ThemeButton />} />
+      <Header title="Settings" subtitle="Personalize how Trunestt works for you" right={<ThemeButton />} />
 
       <SectionLabel>App language</SectionLabel>
       <Card style={{ gap: 8, padding: 10 }}>

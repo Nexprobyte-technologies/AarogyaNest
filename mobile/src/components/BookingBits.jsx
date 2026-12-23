@@ -33,7 +33,7 @@ export function BookingCard({ booking, onPress, showVendor = false, footer, styl
       <View>
         <Text style={{ fontSize: 15.5, fontWeight: '800', color: c.text }}>{booking.serviceName}</Text>
         <Text style={{ fontSize: 12.3, color: c.muted, marginTop: 2 }}>
-          {[booking.categoryLabel, booking.groupName].filter(Boolean).join(' · ') || 'AarogyaNest service'}
+          {[booking.categoryLabel, booking.groupName].filter(Boolean).join(' · ') || 'Trunestt service'}
         </Text>
       </View>
       <View style={{ gap: 4 }}>

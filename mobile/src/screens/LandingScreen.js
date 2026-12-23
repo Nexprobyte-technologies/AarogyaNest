@@ -76,13 +76,13 @@ export default function LandingScreen() {
               <Image
                 source={require('../../assets/b.png')}
                 resizeMode="contain"
-                accessibilityLabel="AarogyaNest logo"
+                accessibilityLabel="Trunestt logo"
                 style={styles.logo}
               />
 
               <View style={styles.brandDetails}>
                 <Text style={styles.brandName}>
-                  AarogyaNest
+                  Trunestt
                 </Text>
 
                 <Text style={styles.brandSubtitle}>
@@ -166,16 +166,17 @@ export default function LandingScreen() {
               ]}
             >
               <LinearGradient
-                colors={['#35DCC5', '#0CB5AE']}
+                colors={['#047163', '#2da595']}
+                border={{ borderWidth: 2, borderColor: 'rgba(255, 255, 255, 0.92)' }}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.buttonGradient}
               >
-                <Text style={styles.buttonText}>
+                <Text style={[styles.buttonText, { color: '#FFFFFF' }]}>
                   GET STARTED
                 </Text>
 
-                <Text style={styles.buttonArrow}>
+                <Text style={[styles.buttonArrow, { color: '#FFFFFF' }]}>
                   →
                 </Text>
               </LinearGradient>

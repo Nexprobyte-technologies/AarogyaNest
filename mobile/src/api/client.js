@@ -152,7 +152,7 @@ export async function api(path, { method = 'GET', body, token, timeout = 15000, 
       reason: error?.message || String(error),
     });
     throw new ApiError(
-      `Cannot reach the AarogyaNest server at ${requestBase}. Check that the backend is running and the server URL is correct.`,
+      `Cannot reach the Trunestt server at ${requestBase}. Check that the backend is running and the server URL is correct.`,
       'NETWORK',
       0,
     );

@@ -67,7 +67,7 @@ export function AuthProvider({ children }) {
       token: null,
     });
     if (data?.user?.role !== 'admin') {
-      throw new Error('This account is not an admin account. Customers and partners should use the AarogyaNest mobile app.');
+      throw new Error('This account is not an admin account. Customers and partners should use the Trunestt mobile app.');
     }
     tokenStore.set(data.token);
     setProfile(data);

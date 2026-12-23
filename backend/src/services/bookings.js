@@ -98,7 +98,7 @@ export function processPayment(method, details = {}) {
   }
 
   if (method === 'Wallet') {
-    return { method, status: 'paid', reference: generatePaymentId(), meta: { wallet: 'AarogyaNest Wallet' } };
+    return { method, status: 'paid', reference: generatePaymentId(), meta: { wallet: 'Trunestt Wallet' } };
   }
 
   // Cash After Service

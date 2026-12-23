@@ -1,5 +1,5 @@
 /**
- * End-to-end API smoke test for AarogyaNest.
+ * End-to-end API smoke test for Trunestt.
  * Usage: npm run smoke   (backend must be running; run `npm run db:seed` again afterwards
  *                         to restore the pristine demo data)
  */

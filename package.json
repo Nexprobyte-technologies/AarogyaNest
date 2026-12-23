@@ -2,7 +2,7 @@
   "name": "aarogyanest",
   "private": true,
   "version": "1.0.0",
-  "description": "AarogyaNest - Home Healthcare, Clean Care and Physio Care platform",
+  "description": "Trunestt - Home Healthcare, Clean Care and Physio Care platform",
   "scripts": {
     "install:all": "npm --prefix backend install && npm --prefix admin-web install && npm --prefix mobile install",
     "db:setup": "npm --prefix backend run db:setup",

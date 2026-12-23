@@ -207,7 +207,7 @@ export function BookingDetailScreen({ params = {} }) {
     >
       <Header
         title={`Booking ${booking.code}`}
-        subtitle={`${booking.serviceName} · ${booking.categoryLabel || 'AarogyaNest'}`}
+        subtitle={`${booking.serviceName} · ${booking.categoryLabel || 'Trunestt'}`}
         right={<ThemeButton />}
       />
 
