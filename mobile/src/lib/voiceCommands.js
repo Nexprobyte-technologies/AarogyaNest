@@ -184,8 +184,9 @@ export function getVoiceRole(profile) {
   const user = profile?.user;
   if (!user) return 'guest';
   if (user.role === 'customer') return 'customer';
-  if (user.role === 'partner' && user.partner_type === 'vendor') return 'vendor';
-  if (user.role === 'partner' && user.partner_type === 'staff') return 'staff';
+  const partnerType = user.partnerType || user.partner_type;
+  if (user.role === 'partner' && partnerType === 'vendor') return 'vendor';
+  if (user.role === 'partner' && partnerType === 'staff') return 'staff';
   return 'guest';
 }
 

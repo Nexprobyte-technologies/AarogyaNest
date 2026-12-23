@@ -10,8 +10,9 @@ export function homeFor(profile) {
   const u = profile?.user;
   if (!u) return 'Landing';
   if (u.role === 'customer') return 'CustomerHome';
-  if (u.role === 'partner' && u.partner_type === 'vendor') return 'VendorHome';
-  if (u.role === 'partner' && u.partner_type === 'staff') return 'StaffHome';
+  const partnerType = u.partnerType || u.partner_type;
+  if (u.role === 'partner' && partnerType === 'vendor') return 'VendorHome';
+  if (u.role === 'partner' && partnerType === 'staff') return 'StaffHome';
   return 'Landing';
 }
 
