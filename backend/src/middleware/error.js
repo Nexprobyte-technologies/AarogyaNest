@@ -8,7 +8,16 @@ export function notFoundHandler(req, _res, next) {
 /** Single JSON error shape for every endpoint: { success:false, error:{ code, message, details? } }. */
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, _req, res, _next) {
-  if (res.headersSent) return;
+  if (res.headersSent || res.writableEnded) {
+    if (res.headersSent && !res.writableEnded) {
+      try {
+        res.end();
+      } catch {
+        /* connection already closed */
+      }
+    }
+    return;
+  }
 
   if (err instanceof ApiError) {
     return res.status(err.status).json({

@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router } from '../http/router.js';
 import { query } from '../db/pool.js';
 import { authenticate } from '../middleware/auth.js';
 import { asyncHandler, notFound, ok } from '../utils/http.js';

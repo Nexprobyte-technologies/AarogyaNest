@@ -5,20 +5,23 @@ Full-stack care-at-home platform built from the single-file prototype:
 - **Customer mobile app** (React Native / Expo) — MedAlpha, Clean Care and Physio Care booking flow (category → group → service → detail → book), 6-language voice navigation and spoken feedback (Tamil, English, Malayalam, Kannada, Telugu, Hindi), patient reports, live tracking, UPI / Card / Wallet / Cash After Service payments, notifications, light + dark green theme.
 - **Partner mobile app** (same Expo app, separate portals) — **Vendor** (subscription lock, bookings & staff assignment, staff management, earnings, extra-hours approval, patient reports) and **Staff** (available work pool, duties with punch-in / start / punch-out / release, extra-hours requests, patient reports, privacy-first: no money fields ever returned or shown).
 - **Admin web panel** (React + Vite) — overview stats, bookings & status control, vendors, staff, customers, services (with voice text), subscriptions & plans, extra-hours approval, patient reports, reports & analytics, WhatsApp templates, light/dark green theme.
-- **Backend API** (Node.js + Express + PostgreSQL) — everything the apps display comes from the API. Nothing is hardcoded in the frontends except presentation labels/theme.
+- **Backend API** (Pure Node.js `node:http` + PostgreSQL) — everything the apps display comes from the API. Nothing is hardcoded in the frontends except presentation labels/theme.
 
 ## Repository layout
 
 ```
 AarogyaNest/
-├── backend/         Node.js (ESM) + Express REST API + PostgreSQL schema & seed
+├── backend/         Pure Node.js (node:http, ESM) REST API + PostgreSQL schema & seed
+│   ├── api/index.js Vercel serverless entry point (same native handler)
 │   ├── src/
 │   │   ├── routes/      auth, catalog, bookings, vendor, staff, admin, notifications
 │   │   ├── services/    booking helpers, extra-hours decisions
+│   │   ├── http/        native router, CORS, JSON body parser
 │   │   ├── middleware/  JWT auth, role guards, subscription lock, errors
 │   │   ├── db/          pool, schema.sql, setup.js, seed.js
 │   │   └── utils/       serializers, validators/helpers, http helpers
 │   ├── scripts/smoke-test.js
+│   ├── vercel.json
 │   └── .env
 ├── admin-web/       React 18 + Vite 6 + React Router 6 admin panel
 ├── mobile/          Expo SDK 58 (React Native 0.88) customer + partner app
@@ -30,7 +33,7 @@ AarogyaNest/
 
 | Layer | Stack |
 | --- | --- |
-| Backend | Node.js 20+ (developed on Node 24), Express 4, `pg`, `jsonwebtoken`, `bcryptjs`, `cors`, `dotenv` |
+| Backend | Node.js 20+ (developed on Node 24), built-in `node:http` (no Express/CORS packages), `pg`, `jsonwebtoken`, `bcryptjs`, `dotenv` |
 | Database | PostgreSQL (schema in `backend/src/db/schema.sql`), local cluster on port `55432` |
 | Admin web | React 18, Vite 6, React Router 6, `lucide-react`, custom CSS variables theme |
 | Mobile | Expo SDK 58, React Native 0.88, React 19, `expo-speech`, `expo-speech-recognition`, `expo-dev-client`, `@expo/vector-icons` (Ionicons), `@react-native-async-storage/async-storage`, `react-native-safe-area-context` |
@@ -341,6 +344,25 @@ All responses are stripped of payment fields (`hidePayment: true`).
 | GET | `/whatsapp-templates` | List templates |
 | PUT | `/whatsapp-templates/:key` | Update title/body |
 
+## Deployment (Vercel)
+
+The backend uses the built-in `node:http` module and exports a Vercel-compatible Node.js handler from `backend/api/index.js`. No Express adapter or build step is required.
+
+- **Recommended:** create a Vercel project with Root Directory set to `backend` (uses `backend/vercel.json`, which rewrites all routes to `api/index.js`).
+- **Alternative:** deploy from the repository root using the root `vercel.json`, which builds `backend/api/index.js` and routes all requests to it.
+
+Set these environment variables in the Vercel project dashboard (never commit them):
+
+```env
+DATABASE_URL=postgres://<user>:<password>@<host>:<port>/<database>
+JWT_SECRET=<random-secret-at-least-32-characters>
+JWT_EXPIRES_IN=7d
+CORS_ORIGIN=https://your-admin-panel.example.com
+PLATFORM_FEE=49
+```
+
+In production the API fails fast at startup if `DATABASE_URL` is missing or `JWT_SECRET` is missing, shorter than 32 characters, or a placeholder value. Configure managed PostgreSQL with SSL as required by your provider, set `VITE_API_URL` for the Admin Panel build, and set `EXPO_PUBLIC_API_URL` (or the in-app Server setting) for the mobile app.
+
 ## Root scripts
 
 | Script | Action |
@@ -369,6 +391,7 @@ All responses are stripped of payment fields (`hidePayment: true`).
 
 ## Useful notes
 
+- **Native HTTP stack:** routing, CORS, JSON body parsing and error handling use only Node.js built-ins (`node:http`, streams, `URL`); PostgreSQL access remains through `pg`.
 - **Subscription enforcement** lives in the backend middleware (`requireVendorSubscription`), not just the UI — even direct API calls from a locked vendor are rejected with 402.
 - **Staff payment privacy** is enforced in serializers (`mapBooking(row, { hidePayment: true })`) and route-level access checks, so staff never receive money fields; the staff UI additionally never renders any currency amounts except none at all.
 - **Extra hours flow:** staff requests → vendor approves/rejects → approved hours are added to `bookings.extra_hours`, `extra_amount` and `total` → customer and staff are notified.

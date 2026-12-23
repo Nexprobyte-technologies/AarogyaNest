@@ -1,7 +1,8 @@
 import { createApp } from './app.js';
-import { config } from './config.js';
+import { assertConfig, config } from './config.js';
 import { pool } from './db/pool.js';
 
+assertConfig();
 const app = createApp();
 
 async function start() {

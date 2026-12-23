@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { Router } from 'express';
+import { Router } from '../http/router.js';
 import { query, withTransaction } from '../db/pool.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 import {

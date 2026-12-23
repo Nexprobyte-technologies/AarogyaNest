@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router } from '../http/router.js';
 import { BOOKING_SELECT, addBookingEvent, fetchBookingRowByRef, notifyUser } from '../services/bookings.js';
 import { query, withTransaction } from '../db/pool.js';
 import { authenticate, requireStaff } from '../middleware/auth.js';
