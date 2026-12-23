@@ -4,6 +4,7 @@ import { readJsonBody } from './http/body.js';
 import { applyCors, parseOrigins } from './http/cors.js';
 import { Router } from './http/router.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
+import { logError } from './utils/safeLog.js';
 import { router as adminRouter } from './routes/admin.routes.js';
 import { router as authRouter } from './routes/auth.routes.js';
 import { router as bookingsRouter } from './routes/bookings.routes.js';
@@ -57,7 +58,7 @@ function sendInternalFallback(res) {
 }
 
 function handleFatalError(err, res) {
-  console.error('[error]', err);
+  logError('[error] fatal request failure', err);
   try {
     sendInternalFallback(res);
   } catch {
@@ -112,7 +113,8 @@ function installRequestLogger(req, res) {
   const started = Date.now();
   res.on('finish', () => {
     if (req.path === '/api/health') return;
-    console.log(`[api] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - started}ms)`);
+    // Log only the pathname so query strings cannot leak tokens or credentials.
+    console.log(`[api] ${req.method} ${req.path} -> ${res.statusCode} (${Date.now() - started}ms)`);
   });
 }
 

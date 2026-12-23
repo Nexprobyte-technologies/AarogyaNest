@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from './pool.js';
+import { logError } from '../utils/safeLog.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -25,7 +26,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   setupDatabase()
     .then(() => pool.end())
     .catch(async (err) => {
-      console.error('[db] setup failed:', err.message);
+      logError('[db] setup failed', err);
       await pool.end().catch(() => {});
       process.exit(1);
     });

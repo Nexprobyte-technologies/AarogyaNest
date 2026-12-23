@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { config } from '../config.js';
+import { logError } from '../utils/safeLog.js';
 
 const { Pool } = pg;
 
@@ -16,7 +17,7 @@ export const pool = new Pool({
 });
 
 pool.on('error', (err) => {
-  console.error('[pg] idle client error', err.message);
+  logError('[pg] idle client error', err);
 });
 
 export const query = (text, params) => pool.query(text, params);

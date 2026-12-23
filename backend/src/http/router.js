@@ -7,6 +7,7 @@
  *   - (req, res, next) handlers with sync/async error forwarding
  */
 import { ApiError } from '../utils/http.js';
+import { logError } from '../utils/safeLog.js';
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -183,7 +184,7 @@ class NativeRouter {
               called = true;
               fail(err);
             } else {
-              console.error('[api] Late async error:', err);
+              logError('[api] late async error', err);
             }
           });
         }

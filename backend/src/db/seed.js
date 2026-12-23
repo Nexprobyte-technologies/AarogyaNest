@@ -6,6 +6,7 @@
  * through the REST API, there is no hard-coded data in the frontends.
  */
 import bcrypt from 'bcryptjs';
+import { logError } from '../utils/safeLog.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool, withTransaction } from './pool.js';
@@ -465,7 +466,7 @@ const BOOKINGS = [
   },
 ];
 
-async function seed() {
+export async function seed() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
   await withTransaction(async (client) => {
@@ -776,14 +777,13 @@ async function seed() {
   console.log('[db] seed complete');
   console.log(`[db] ${CATEGORIES.length} categories, ${GROUPS.length} groups, ${SERVICES.length} services (voice in 6 languages)`);
   console.log(`[db] ${USERS.length} users, ${VENDORS.length} vendors, ${STAFF.length} staff, ${BOOKINGS.length} bookings`);
-  console.log(`[db] demo login password for every account: ${DEMO_PASSWORD}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   seed()
     .then(() => pool.end())
     .catch(async (err) => {
-      console.error('[db] seed failed:', err);
+      logError('[db] seed failed', err);
       await pool.end().catch(() => {});
       process.exit(1);
     });

@@ -1,4 +1,5 @@
 import { ApiError } from '../utils/http.js';
+import { logError } from '../utils/safeLog.js';
 
 /** 404 for unknown /api routes. */
 export function notFoundHandler(req, _res, next) {
@@ -7,7 +8,7 @@ export function notFoundHandler(req, _res, next) {
 
 /** Single JSON error shape for every endpoint: { success:false, error:{ code, message, details? } }. */
 // eslint-disable-next-line no-unused-vars
-export function errorHandler(err, _req, res, _next) {
+export function errorHandler(err, req, res, _next) {
   if (res.headersSent || res.writableEnded) {
     if (res.headersSent && !res.writableEnded) {
       try {
@@ -40,7 +41,8 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
-  console.error('[error]', err);
+  const route = req && req.method && req.path ? `${req.method} ${req.path}` : 'request';
+  logError(`[error] ${route}`, err);
   return res.status(500).json({
     success: false,
     error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on the server. Please try again.' },

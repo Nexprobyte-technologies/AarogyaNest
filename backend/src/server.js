@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { assertConfig, config } from './config.js';
 import { pool } from './db/pool.js';
+import { logError } from './utils/safeLog.js';
 
 assertConfig();
 const app = createApp();
@@ -9,7 +10,7 @@ async function start() {
   try {
     await pool.query('SELECT 1');
   } catch (err) {
-    console.error('[db] PostgreSQL is not reachable:', err.message);
+    logError('[db] PostgreSQL is not reachable', err);
     console.error('[db] Check DATABASE_URL in backend/.env and make sure the database is running.');
     process.exit(1);
   }
@@ -25,7 +26,7 @@ async function start() {
       console.error(`[api] Stop the other backend (or change PORT in backend/.env), then start again.`);
       console.error(`[api] Windows: netstat -ano | findstr :${config.port}  then  taskkill /PID <pid> /F`);
     } else {
-      console.error('[api] Server error:', err.message);
+      logError('[api] Server error', err);
     }
     process.exit(1);
   });

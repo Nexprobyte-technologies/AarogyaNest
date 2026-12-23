@@ -14,8 +14,8 @@ const POINTS = [
 export default function Login() {
   const { login } = useAuth();
   const { theme, toggle } = useTheme();
-  const [identifier, setIdentifier] = useState('admin@aarogyanest.in');
-  const [password, setPassword] = useState('123456');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -88,7 +88,7 @@ export default function Login() {
               autoComplete="username"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="admin@aarogyanest.in"
+              placeholder="Enter your admin email or phone"
               required
             />
           </div>
@@ -111,21 +111,6 @@ export default function Login() {
             {busy ? 'Signing in…' : 'Sign in to Admin'}
           </button>
 
-          <div className="demo-box">
-            <span>
-              Demo admin: <code>admin@aarogyanest.in</code> / <code>123456</code>
-            </span>
-            <button
-              type="button"
-              className="btn btn-sm btn-outline"
-              onClick={() => {
-                setIdentifier('admin@aarogyanest.in');
-                setPassword('123456');
-              }}
-            >
-              Fill demo
-            </button>
-          </div>
         </form>
       </div>
     </div>
