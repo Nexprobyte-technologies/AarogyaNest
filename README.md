@@ -346,10 +346,21 @@ All responses are stripped of payment fields (`hidePayment: true`).
 
 ## Deployment (Vercel)
 
-The backend uses the built-in `node:http` module and exports a Vercel-compatible Node.js handler from `backend/api/index.js`. No Express adapter or build step is required.
+The repository deploys as **one Vercel project** using [Vercel Services](https://vercel.com/docs/services), configured in the root `vercel.json`:
 
-- **Recommended:** create a Vercel project with Root Directory set to `backend` (uses `backend/vercel.json`, which rewrites all routes to `api/index.js`).
-- **Alternative:** deploy from the repository root using the root `vercel.json`, which builds `backend/api/index.js` and routes all requests to it.
+- **`admin-web`** — Vite static build from `admin-web/` (`npm run build` → `dist`). Served at `/` and every SPA route (deep links such as `/bookings` fall back to `index.html`).
+- **`backend`** — Node.js service from `backend/api/index.js` using the native `node:http` handler (no Express adapter or build step). Publicly reachable only under `/api/*`, and it receives the original `/api/...` path.
+
+Routing in root `vercel.json`:
+
+| Request | Routed to | Service receives |
+| --- | --- | --- |
+| `/api/health`, `/api/auth/login`, `/api/admin/stats`, ... | `backend` | original `/api/...` path |
+| `/`, `/bookings`, `/services`, ... (everything else) | `admin-web` | original path (SPA fallback to `/index.html`) |
+
+There is no catch-all rewrite to the backend, so the Admin Panel stays available at `/` and all frontend routes. `backend/vercel.json` only holds backend function settings (`maxDuration`) in case the backend folder is deployed on its own.
+
+The Admin Panel calls the API on the same origin with base `/api` by default (`VITE_API_URL` can be left unset or set to `/api`). The mobile app uses an API base ending in `/api`; point it at the deployment with `EXPO_PUBLIC_API_URL=https://<your-vercel-domain>/api` or the in-app Server setting.
 
 Set these environment variables in the Vercel project dashboard (never commit them):
 
@@ -361,7 +372,7 @@ CORS_ORIGIN=https://your-admin-panel.example.com
 PLATFORM_FEE=49
 ```
 
-In production the API fails fast at startup if `DATABASE_URL` is missing or `JWT_SECRET` is missing, shorter than 32 characters, or a placeholder value. Configure managed PostgreSQL with SSL as required by your provider, set `VITE_API_URL` for the Admin Panel build, and set `EXPO_PUBLIC_API_URL` (or the in-app Server setting) for the mobile app.
+`VITE_API_URL` is optional for the Admin Panel (defaults to `/api`, same origin). In production the API fails fast at startup if `DATABASE_URL` is missing or `JWT_SECRET` is missing, shorter than 32 characters, or a placeholder value. Configure managed PostgreSQL with SSL as required by your provider.
 
 ## Root scripts
 
