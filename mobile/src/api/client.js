@@ -1,14 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { APP_MODE } from '../appMode.js';
 
 const metroHost = Constants.expoConfig?.hostUri?.replace(/:\d+$/, '');
 const androidHost = Constants.isDevice ? metroHost || 'localhost' : '10.0.2.2';
 const DEFAULT_BASE =
   process.env.EXPO_PUBLIC_API_URL ||
   (Platform.OS === 'android' ? `http://${androidHost}:4000/api` : 'http://localhost:4000/api');
-const BASE_KEY = 'aarogyanest_api_base';
-const TOKEN_KEY = 'aarogyanest_token';
+const BASE_KEY = `aarogyanest_${APP_MODE}_api_base`;
+const TOKEN_KEY = `aarogyanest_${APP_MODE}_token`;
 
 let apiBase = DEFAULT_BASE.replace(/\/+$/, '');
 let authToken = null;
@@ -64,7 +65,11 @@ export async function resetApiBase() {
 
 export async function loadStoredSettings() {
   try {
-    const saved = await AsyncStorage.getItem(BASE_KEY);
+    let saved = await AsyncStorage.getItem(BASE_KEY);
+    if (!saved && APP_MODE === 'customer') {
+      saved = await AsyncStorage.getItem('aarogyanest_api_base');
+      if (saved) await AsyncStorage.setItem(BASE_KEY, saved);
+    }
     if (!saved) return;
 
     const normalized = normalizeBase(saved);
@@ -92,6 +97,13 @@ export const getToken = () => authToken;
 export async function loadToken() {
   try {
     authToken = await AsyncStorage.getItem(TOKEN_KEY);
+    if (!authToken && APP_MODE === 'customer') {
+      authToken = await AsyncStorage.getItem('aarogyanest_token');
+      if (authToken) {
+        await AsyncStorage.setItem(TOKEN_KEY, authToken);
+        await AsyncStorage.removeItem('aarogyanest_token');
+      }
+    }
   } catch {
     authToken = null;
   }

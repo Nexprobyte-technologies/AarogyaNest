@@ -161,23 +161,25 @@ router.get(
     const [staffCount, agg, activeCount, recent] = await Promise.all([
       query(`SELECT count(*)::int AS n FROM staff WHERE vendor_id = $1`, [vendorId]),
       query(
-        `SELECT count(*)::int AS bookings, COALESCE(SUM(total), 0)::int AS total_value
-           FROM bookings WHERE vendor_id = $1 AND status <> 'Cancelled'`,
+        `SELECT count(*) FILTER (WHERE vendor_id = $1 OR vendor_id IS NULL)::int AS visible_bookings,
+                COALESCE(SUM(total) FILTER (WHERE vendor_id = $1 AND status <> 'Cancelled'), 0)::int AS total_value
+           FROM bookings`,
         [vendorId],
       ),
       query(
         `SELECT count(*)::int AS n FROM bookings
-          WHERE vendor_id = $1 AND status NOT IN ('Completed', 'Cancelled')`,
+          WHERE (vendor_id = $1 OR vendor_id IS NULL)
+            AND status NOT IN ('Completed', 'Cancelled')`,
         [vendorId],
       ),
-      query(`${BOOKING_SELECT} WHERE b.vendor_id = $1 ORDER BY b.created_at DESC LIMIT 8`, [vendorId]),
+      query(`${BOOKING_SELECT} WHERE b.vendor_id = $1 OR b.vendor_id IS NULL ORDER BY b.created_at DESC LIMIT 8`, [vendorId]),
     ]);
 
     return ok(res, {
       vendor: mapVendor(req.vendor),
       stats: {
         staffCount: staffCount.rows[0].n,
-        bookings: agg.rows[0].bookings,
+        bookings: agg.rows[0].visible_bookings,
         activeBookings: activeCount.rows[0].n,
         totalBookingValue: agg.rows[0].total_value,
       },

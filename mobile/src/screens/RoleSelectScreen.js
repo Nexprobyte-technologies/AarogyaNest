@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { APP_MODE } from '../appMode.js';
 import { Pressable, View } from 'react-native';
 import { Text } from '../components/LocalizedText.jsx';
 import { Ionicons } from '@expo/vector-icons';
@@ -50,7 +51,7 @@ const PORTALS = [
     tone: 'violet',
     text: 'Accept available work, manage duties and submit patient reports.',
   },
-];
+].filter((portal) => APP_MODE === 'partner' ? portal.key !== 'customer' : portal.key === 'customer');
 
 const HERO_PILLS = [
   { icon: 'volume-high-outline', label: '6-language voice help' },
@@ -125,7 +126,7 @@ export default function RoleSelectScreen({ params = {} }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 19, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>Trunestt</Text>
-          <Text style={{ fontSize: 12, color: c.muted }}>Care at home, on your terms</Text>
+          <Text style={{ fontSize: 12, color: c.muted }}>{APP_MODE === 'partner' ? 'Partner workspace' : 'Care at home, on your terms'}</Text>
         </View>
         <ThemeButton />
       </View>
@@ -161,12 +162,17 @@ export default function RoleSelectScreen({ params = {} }) {
             bottom: -44,
           }}
         />
-        <Text style={{ fontSize: 12, fontWeight: '800', color: '#7EE8C0', letterSpacing: 1 }}>HOME HEALTH · CLEAN CARE · PHYSIO</Text>
+        <Text style={{ fontSize: 12, fontWeight: '800', color: '#7EE8C0', letterSpacing: 1 }}>
+          {APP_MODE === 'partner' ? 'VENDOR · STAFF · CARE PARTNERS' : 'HOME HEALTH · CLEAN CARE · PHYSIO'}
+        </Text>
         <Text style={{ fontSize: 26, fontWeight: '800', color: '#FFFFFF', lineHeight: 32, letterSpacing: -0.5 }}>
-          Care at home,{'\n'}booked in minutes.
+          {APP_MODE === 'partner' ? <>Your work,{'\n'}made simpler.</> : <>Care at home,{'\n'}booked in minutes.</>}
         </Text>
         <Text style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.82)', lineHeight: 20 }}>
-          Book trusted MedAlpha nursing, professional cleaning and physiotherapy visits — and track every step live.
+          {APP_MODE === 'partner'
+            ? 'Manage your services, bookings, staff or care duties in one partner workspace.'
+            : 'Book trusted MedAlpha nursing, professional cleaning and physiotherapy visits — and track every step live.'
+          }
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
           {HERO_PILLS.map((pill) => (
@@ -233,8 +239,8 @@ export default function RoleSelectScreen({ params = {} }) {
       ) : (
         <View style={{ alignItems: 'center', gap: 6, marginTop: 2 }}>
           <Text style={{ fontSize: 13, color: c.muted }}>New to Trunestt?</Text>
-          <LinkText onPress={() => nav.push('Register', { portal: 'customer' })} style={{ fontSize: 14 }}>
-            Create a customer or partner account
+          <LinkText onPress={() => nav.push('Register', { portal: PORTALS[0].key })} style={{ fontSize: 14 }}>
+            {APP_MODE === 'partner' ? 'Create a vendor or staff account' : 'Create a customer account'}
           </LinkText>
         </View>
       )}

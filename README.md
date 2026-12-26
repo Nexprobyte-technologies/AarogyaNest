@@ -2,9 +2,9 @@
 
 Full-stack care-at-home platform built from the single-file prototype:
 
-- **Customer mobile app** (React Native / Expo) — MedAlpha, Clean Care and Physio Care booking flow (category → group → service → detail → book), 6-language voice navigation and spoken feedback (Tamil, English, Malayalam, Kannada, Telugu, Hindi), patient reports, live tracking, UPI / Card / Wallet / Cash After Service payments, notifications, light + dark green theme.
-- **Partner mobile app** (same Expo app, separate portals) — **Vendor** (subscription lock, bookings & staff assignment, staff management, earnings, extra-hours approval, patient reports) and **Staff** (available work pool, duties with punch-in / start / punch-out / release, extra-hours requests, patient reports, privacy-first: no money fields ever returned or shown).
-- **Admin web panel** (React + Vite) — overview stats, bookings & status control, vendors, staff, customers, services (with voice text), subscriptions & plans, extra-hours approval, patient reports, reports & analytics, WhatsApp templates, light/dark green theme.
+- **Customer mobile app** (`mobile/`, React Native / Expo) — customer registration and sign-in, care booking, patient reports, live tracking, notifications, and 6-language voice support.
+- **Partner mobile app** (`V-S_mobile_app/`, React Native / Expo) — vendor and staff registration and sign-in, vendor bookings / staff / earnings / subscription tools, and staff available work / duties / reports.
+- **One admin web panel** (`admin-web/`, React + Vite) — manages vendor and staff accounts created by either partner registration or admin entry, along with bookings, customers, services, subscriptions, reports, and analytics. Both mobile apps use the same backend and database.
 - **Backend API** (Pure Node.js `node:http` + PostgreSQL) — everything the apps display comes from the API. Nothing is hardcoded in the frontends except presentation labels/theme.
 
 ## Repository layout
@@ -24,7 +24,8 @@ AarogyaNest/
 │   ├── vercel.json
 │   └── .env
 ├── admin-web/       React 18 + Vite 6 + React Router 6 admin panel
-├── mobile/          Expo SDK 58 (React Native 0.88) customer + partner app
+├── mobile/          Expo SDK 58 customer app
+├── V-S_mobile_app/  Expo SDK 58 vendor + staff partner app
 ├── .pgdata/         Local PostgreSQL 18 data directory (port 55432)
 └── package.json     Root convenience scripts
 ```
@@ -116,6 +117,10 @@ Change `JWT_SECRET` and `DATABASE_URL` for anything beyond local development.
 ```powershell
 npm run dev:admin       # http://localhost:5173
 ```
+
+### 6. Start the mobile apps
+
+Start the customer app with `npm run dev:mobile` and the vendor / staff app with `npm run dev:partner`. Both apps connect to the same backend API; vendor and staff sign-ups appear in the existing Admin Web Panel under Vendors and Staff.
 
 Vite proxies `/api` to `http://localhost:4000` in development. For a production build set `VITE_API_URL` (see `admin-web/.env.example`) or serve behind the same origin:
 
@@ -378,7 +383,7 @@ PLATFORM_FEE=49
 
 | Script | Action |
 | --- | --- |
-| `npm run install:all` | Install backend, admin-web and mobile dependencies |
+| `npm run install:all` | Install backend, admin-web, customer app, and partner app dependencies |
 | `npm run db:setup` | Apply `backend/src/db/schema.sql` |
 | `npm run db:seed` | Reset demo data to a pristine state |
 | `npm run db:reset` | `db:setup` + `db:seed` |
@@ -387,6 +392,8 @@ PLATFORM_FEE=49
 | `npm run dev:admin` | Start Vite dev server for admin panel |
 | `npm run build:admin` | Production build of admin panel into `admin-web/dist` |
 | `npm run dev:mobile` | Start Expo dev server |
+| `npm run dev:partner` | Start Expo dev server for vendor and staff partners |
+| `npm run install:partner` | Install partner app dependencies |
 
 ## Verification & tests
 

@@ -41,7 +41,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const CUSTOMER_SELECT = `
   SELECT u.id, u.name, u.phone, u.email, u.city, u.address, u.created_at,
-         COUNT(b.id) FILTER (WHERE b.status <> 'Cancelled')::int AS bookings,
+         COUNT(b.id)::int AS bookings,
          COALESCE(SUM(b.total) FILTER (WHERE b.status <> 'Cancelled'), 0)::int AS total_spent
     FROM users u
     LEFT JOIN bookings b ON b.customer_id = u.id
@@ -160,18 +160,25 @@ async function analytics() {
 router.get(
   '/stats',
   asyncHandler(async (_req, res) => {
-    const [totals, pending, pendingExtra] = await Promise.all([
+    const [totals, pendingExtra] = await Promise.all([
       query(
         `SELECT
            (SELECT count(*)::int FROM bookings) AS bookings,
            (SELECT COALESCE(SUM(total), 0)::int FROM bookings WHERE status <> 'Cancelled') AS booking_value,
            (SELECT count(*)::int FROM vendors) AS vendors,
            (SELECT count(*)::int FROM vendors WHERE subscription_active AND subscription_expires_at > now()) AS active_vendors,
+           (SELECT count(*)::int FROM vendors WHERE status = 'Approved') AS approved_vendors,
+           (SELECT count(*)::int FROM vendors WHERE status = 'Pending') AS pending_vendors,
+           (SELECT count(*)::int FROM vendors WHERE status = 'Blocked') AS blocked_vendors,
            (SELECT count(*)::int FROM staff) AS staff,
+           (SELECT count(*)::int FROM staff WHERE status = 'Available') AS available_staff,
+           (SELECT count(*)::int FROM staff WHERE status = 'On Duty') AS on_duty_staff,
+           (SELECT count(*)::int FROM staff WHERE status = 'Inactive') AS inactive_staff,
+           (SELECT count(*)::int FROM staff WHERE vendor_id IS NOT NULL) AS vendor_staff,
+           (SELECT count(*)::int FROM staff WHERE vendor_id IS NULL) AS pool_staff,
            (SELECT count(*)::int FROM users WHERE role = 'customer') AS customers,
            (SELECT count(*)::int FROM patient_reports) AS patient_reports`,
       ),
-      query(`SELECT count(*)::int AS n FROM vendors WHERE status = 'Pending'`),
       query(`SELECT count(*)::int AS n FROM extra_hour_requests WHERE status = 'Pending'`),
     ]);
     const t = totals.rows[0];
@@ -183,10 +190,17 @@ router.get(
         bookingValue: toNum(t.booking_value),
         vendors: toNum(t.vendors),
         activeVendors: toNum(t.active_vendors),
+        approvedVendors: toNum(t.approved_vendors),
+        pendingVendors: toNum(t.pending_vendors),
+        blockedVendors: toNum(t.blocked_vendors),
         staff: toNum(t.staff),
+        availableStaff: toNum(t.available_staff),
+        onDutyStaff: toNum(t.on_duty_staff),
+        inactiveStaff: toNum(t.inactive_staff),
+        vendorStaff: toNum(t.vendor_staff),
+        poolStaff: toNum(t.pool_staff),
         customers: toNum(t.customers),
         patientReports: toNum(t.patient_reports),
-        pendingVendors: toNum(pending.rows[0].n),
         pendingExtraRequests: toNum(pendingExtra.rows[0].n),
       },
       ...analyticsData,
@@ -866,6 +880,39 @@ router.get(
   asyncHandler(async (_req, res) => {
     const { rows } = await query(`${STAFF_SELECT} ORDER BY s.created_at DESC`);
     return ok(res, rows.map(mapStaff));
+  }),
+);
+
+router.get(
+  '/staff/:id/activity',
+  asyncHandler(async (req, res) => {
+    const staffResult = await query(`${STAFF_SELECT} WHERE s.id = $1`, [req.params.id]);
+    if (!staffResult.rows[0]) throw notFound('Staff member not found.');
+
+    const [duties, bookings, reports, extraHours] = await Promise.all([
+      query(
+        `${BOOKING_SELECT} WHERE b.staff_id = $1 ORDER BY b.created_at DESC`,
+        [req.params.id],
+      ),
+      query(
+        `${BOOKING_SELECT}
+          WHERE b.staff_id = $1
+             OR EXISTS (SELECT 1 FROM patient_reports pr WHERE pr.booking_id = b.id AND pr.staff_id = $1)
+             OR EXISTS (SELECT 1 FROM extra_hour_requests ex WHERE ex.booking_id = b.id AND ex.staff_id = $1)
+          ORDER BY b.created_at DESC`,
+        [req.params.id],
+      ),
+      query(`${REPORT_SELECT} WHERE pr.staff_id = $1 ORDER BY pr.created_at DESC`, [req.params.id]),
+      query(`${EXTRA_ADMIN_SELECT} WHERE ex.staff_id = $1 ORDER BY ex.created_at DESC`, [req.params.id]),
+    ]);
+
+    return ok(res, {
+      staff: mapStaff(staffResult.rows[0]),
+      duties: duties.rows.map((row) => mapBooking(row)),
+      bookings: bookings.rows.map((row) => mapBooking(row)),
+      reports: reports.rows.map(mapReport),
+      extraHours: extraHours.rows.map(mapExtraRequest),
+    });
   }),
 );
 

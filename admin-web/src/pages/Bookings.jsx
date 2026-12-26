@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarCheck, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, UserPlus } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useToast } from '../components/Toast.jsx';
 import { ConfirmDialog, EmptyState, ErrorBox, Loading, Modal, Pagination, SearchInput, StatusBadge } from '../components/ui.jsx';
@@ -30,6 +31,7 @@ const todayYmd = () => {
 
 export default function Bookings() {
   const { push } = useToast();
+  const [searchParams] = useSearchParams();
   const [bookings, setBookings] = useState([]);
   const [vendors, setVendors] = useState([]);
   const [staff, setStaff] = useState([]);
@@ -38,7 +40,7 @@ export default function Bookings() {
   const [config, setConfig] = useState({ platformFee: 0, paymentMethods: FALLBACK_METHODS });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
   const [status, setStatus] = useState('');
   const [assignFilter, setAssignFilter] = useState('all');
 

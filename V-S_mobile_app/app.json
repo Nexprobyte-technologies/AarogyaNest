@@ -1,0 +1,54 @@
+{
+    "expo":  {
+                 "name":  "Trunestt Partners",
+                 "slug":  "aarogyanest-partners",
+                 "version":  "1.0.0",
+                 "orientation":  "portrait",
+                 "icon":  "./assets/icon.png",
+                 "splash":  {
+                                "image":  "./assets/splash-icon.png",
+                                "resizeMode":  "contain",
+                                "backgroundColor":  "#EAF7F4"
+                            },
+                 "userInterfaceStyle":  "automatic",
+                 "scheme":  "aarogyanest-partners",
+                 "ios":  {
+                             "supportsTablet":  true,
+                             "infoPlist":  {
+                                               "NSSpeechRecognitionUsageDescription":  "Allow $(PRODUCT_NAME) to recognize voice commands.",
+                                               "NSMicrophoneUsageDescription":  "Allow $(PRODUCT_NAME) to listen only after you tap the microphone."
+                                           }
+                         },
+                 "android":  {
+                                 "adaptiveIcon":  {
+                                                      "backgroundColor":  "#EAF7F4",
+                                                      "foregroundImage":  "./assets/android-icon-foreground.png",
+                                                      "monochromeImage":  "./assets/android-icon-monochrome.png"
+                                                  },
+                                 "usesCleartextTraffic":  true,
+                                 "permissions":  [
+                                                     "android.permission.RECORD_AUDIO"
+                                                 ],
+                                 "package":  "com.nandhakumar1.aarogyanest.partners"
+                             },
+                 "web":  {
+                             "favicon":  "./assets/favicon.png"
+                         },
+                 "plugins":  [
+                                 [
+                                     "expo-speech-recognition",
+                                     {
+                                         "microphonePermission":  "Allow $(PRODUCT_NAME) to listen only after you tap the microphone.",
+                                         "speechRecognitionPermission":  "Allow $(PRODUCT_NAME) to recognize voice commands.",
+                                         "androidSpeechServicePackages":  [
+                                                                              "com.google.android.googlequicksearchbox"
+                                                                          ]
+                                     }
+                                 ],
+                                 "expo-splash-screen"
+                             ],
+                 "extra":  {
+                               "appMode":  "partner"
+                           }
+             }
+}

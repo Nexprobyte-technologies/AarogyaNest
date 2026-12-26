@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { APP_MODE } from '../appMode.js';
 import { View } from 'react-native';
 import { Text } from '../components/LocalizedText.jsx';
 import { Ionicons } from '@expo/vector-icons';
@@ -42,11 +43,13 @@ const TYPE_META = {
   },
 };
 
+const FORM_TYPES = Object.keys(TYPE_META).filter((type) => APP_MODE === 'partner' ? type !== 'customer' : type === 'customer');
+const DEFAULT_TYPE = FORM_TYPES[0];
 const SKILL_SUGGESTIONS = ['Home Care', 'Nursing', 'Physiotherapy', 'Cleaning', 'Elder Care'];
 const EXP_SUGGESTIONS = ['6 months', '1 yr', '2 yrs', '5 yrs'];
 
 export default function RegisterScreen({ params = {} }) {
-  const initialType = ['vendor', 'staff'].includes(params.portal) ? params.portal : 'customer';
+  const initialType = FORM_TYPES.includes(params.portal) ? params.portal : DEFAULT_TYPE;
   const { c } = useTheme();
   const nav = useNav();
   const { register } = useAuth();
@@ -138,17 +141,19 @@ export default function RegisterScreen({ params = {} }) {
   return (
     <Screen contentStyle={{ gap: 14 }}>
       <Header
-        title="Create your account"
-        subtitle="Join Trunestt as a customer or partner"
+        title={APP_MODE === 'partner' ? 'Create your partner account' : 'Create your account'}
+        subtitle={APP_MODE === 'partner' ? 'Join Trunestt as a vendor or staff partner' : 'Join Trunestt as a customer'}
         right={<ThemeButton />}
       />
 
       <SectionLabel>I am signing up as</SectionLabel>
       <Chips
         options={[
-          { value: 'customer', label: 'Customer', icon: 'home-outline' },
-          { value: 'vendor', label: 'Vendor Partner', icon: 'storefront-outline' },
-          { value: 'staff', label: 'Staff Partner', icon: 'medkit-outline' },
+          ...FORM_TYPES.map((type) => ({
+            value: type,
+            label: type === 'customer' ? 'Customer' : type === 'vendor' ? 'Vendor Partner' : 'Staff Partner',
+            icon: type === 'customer' ? 'home-outline' : type === 'vendor' ? 'storefront-outline' : 'medkit-outline',
+          })),
         ]}
         value={form.type}
         onChange={(v) => set('type', v)}

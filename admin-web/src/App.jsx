@@ -11,6 +11,7 @@ import PatientReports from './pages/PatientReports.jsx';
 import Reports from './pages/Reports.jsx';
 import Services from './pages/Services.jsx';
 import Staff from './pages/Staff.jsx';
+import StaffActivity from './pages/StaffActivity.jsx';
 import Subscriptions from './pages/Subscriptions.jsx';
 import Vendors from './pages/Vendors.jsx';
 import Whatsapp from './pages/Whatsapp.jsx';
@@ -42,6 +43,7 @@ function AppRoutes() {
         <Route path="services" element={<Services />} />
         <Route path="vendors" element={<Vendors />} />
         <Route path="staff" element={<Staff />} />
+        <Route path="staff-activity" element={<StaffActivity />} />
         <Route path="customers" element={<Customers />} />
         <Route path="subscriptions" element={<Subscriptions />} />
         <Route path="extra-hours" element={<ExtraHours />} />

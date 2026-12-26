@@ -39,6 +39,15 @@ function StatCard({ icon, tone = '', value, label, hint }) {
   );
 }
 
+function BreakdownRow({ label, value }) {
+  return (
+    <div className="row between" style={{ padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: 13 }}>
+      <span className="muted">{label}</span>
+      <b>{value}</b>
+    </div>
+  );
+}
+
 export default function Overview() {
   const [stats, setStats] = useState(null);
   const [bookings, setBookings] = useState([]);
@@ -87,6 +96,44 @@ export default function Overview() {
         <StatCard icon={<FileHeart size={20} />} tone="amber" value={totals.patientReports} label="Patient reports" hint="Submitted after visits" />
         <StatCard icon={<Clock3 size={20} />} tone={totals.pendingExtraRequests ? 'red' : ''} value={totals.pendingExtraRequests} label="Extra-hour requests pending" hint="Need vendor or admin approval" />
         <StatCard icon={<Store size={20} />} tone={totals.pendingVendors ? 'amber' : ''} value={totals.pendingVendors} label="Vendor approvals pending" hint="New partner applications" />
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-head">
+            <div className="grow">
+              <div className="card-title">Vendor partner details</div>
+              <div className="card-sub">All vendor accounts and subscription status</div>
+            </div>
+            <Link to="/vendors" className="btn btn-sm btn-outline">View vendors <ArrowRight size={14} /></Link>
+          </div>
+          <div className="card-body">
+            <BreakdownRow label="Total vendors" value={totals.vendors} />
+            <BreakdownRow label="Approved" value={totals.approvedVendors} />
+            <BreakdownRow label="Awaiting approval" value={totals.pendingVendors} />
+            <BreakdownRow label="Blocked" value={totals.blockedVendors} />
+            <BreakdownRow label="Active subscriptions" value={totals.activeVendors} />
+            <BreakdownRow label="Inactive or expired subscriptions" value={Math.max(0, totals.vendors - totals.activeVendors)} />
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-head">
+            <div className="grow">
+              <div className="card-title">Staff partner details</div>
+              <div className="card-sub">Availability and vendor or pool assignment</div>
+            </div>
+            <Link to="/staff" className="btn btn-sm btn-outline">View staff <ArrowRight size={14} /></Link>
+          </div>
+          <div className="card-body">
+            <BreakdownRow label="Total field staff" value={totals.staff} />
+            <BreakdownRow label="Available" value={totals.availableStaff} />
+            <BreakdownRow label="On duty" value={totals.onDutyStaff} />
+            <BreakdownRow label="Inactive" value={totals.inactiveStaff} />
+            <BreakdownRow label="Assigned to vendors" value={totals.vendorStaff} />
+            <BreakdownRow label="In shared staff pool" value={totals.poolStaff} />
+          </div>
+        </div>
       </div>
 
       <div className="grid-2">

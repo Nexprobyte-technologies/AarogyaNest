@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Trunestt",
-    "slug": "aarogyanest",
+    "name": "Trunestt Customer",
+    "slug": "aarogyanest-customer",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,8 @@
       "backgroundColor": "#EAF7F4"
     },
     "userInterfaceStyle": "automatic",
-    "scheme": "aarogyanest",
+    "scheme": "aarogyanest-customer",
+    "extra": { "appMode": "customer" },
     "ios": {
       "supportsTablet": true,
       "infoPlist": {

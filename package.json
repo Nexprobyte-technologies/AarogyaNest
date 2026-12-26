@@ -4,13 +4,15 @@
   "version": "1.0.0",
   "description": "Trunestt - Home Healthcare, Clean Care and Physio Care platform",
   "scripts": {
-    "install:all": "npm --prefix backend install && npm --prefix admin-web install && npm --prefix mobile install",
+    "install:all": "npm --prefix backend install && npm --prefix admin-web install && npm --prefix mobile install && npm --prefix V-S_mobile_app install",
+    "install:partner": "npm --prefix V-S_mobile_app install",
     "db:setup": "npm --prefix backend run db:setup",
     "db:seed": "npm --prefix backend run db:seed",
     "db:reset": "npm --prefix backend run db:setup && npm --prefix backend run db:seed",
     "dev:backend": "npm --prefix backend run dev",
     "dev:admin": "npm --prefix admin-web run dev",
     "dev:mobile": "npm --prefix mobile start",
+    "dev:partner": "npm --prefix V-S_mobile_app start",
     "start": "npm --prefix backend start",
     "build:admin": "npm --prefix admin-web run build"
   }

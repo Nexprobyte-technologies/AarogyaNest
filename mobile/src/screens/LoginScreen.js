@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { APP_MODE } from '../appMode.js';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Text } from '../components/LocalizedText.jsx';
@@ -49,10 +50,10 @@ const PORTAL_META = {
   },
 };
 
-const PORTAL_KEYS = Object.keys(PORTAL_META);
+const PORTAL_KEYS = Object.keys(PORTAL_META).filter((key) => APP_MODE === 'partner' ? key !== 'customer' : key === 'customer');
 
 export default function LoginScreen({ params = {} }) {
-  const initialPortal = PORTAL_META[params.portal] ? params.portal : 'customer';
+  const initialPortal = PORTAL_KEYS.includes(params.portal) ? params.portal : PORTAL_KEYS[0];
   const [portal, setPortal] = useState(initialPortal);
   const meta = PORTAL_META[portal];
   const { c } = useTheme();
@@ -110,7 +111,7 @@ export default function LoginScreen({ params = {} }) {
     setError('');
     setBusy(mode);
     try {
-      await login(id, pw);
+      await login(id, pw, portal);
       // NavProvider automatically switches to the role home once the profile is set.
     } catch (err) {
       setError(err?.message || 'Unable to sign in. Please try again.');
