@@ -18,6 +18,7 @@ export const mapUser = (row) => {
     email: row.email || null,
     city: row.city || null,
     address: row.address || null,
+    avatarUrl: row.avatar_url || null,
     createdAt: iso(row.created_at),
   };
 };

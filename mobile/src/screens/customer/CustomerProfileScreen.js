@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { Text } from '../../components/LocalizedText.jsx';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.js';
@@ -15,6 +16,7 @@ import {
   Screen,
   SectionLabel,
   ThemeButton,
+  Avatar,
   useToast,
 } from '../../components/UI.jsx';
 import { digitsOnly } from '../../lib/format.js';
@@ -35,6 +37,7 @@ export default function CustomerProfileScreen() {
   const [form, setForm] = useState(() => profileForm(user));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [avatarData, setAvatarData] = useState(undefined);
 
   useEffect(() => setForm(profileForm(user)), [user]);
 
@@ -61,10 +64,11 @@ export default function CustomerProfileScreen() {
     try {
       const profile = await api('/auth/me', {
         method: 'PATCH',
-        body: { name, phone, email: email || null, city, address: address || null },
+        body: { name, phone, email: email || null, city, address: address || null, ...(avatarData !== undefined ? { avatarData } : {}) },
       });
       updateProfile({ user: profile.user });
       setForm(profileForm(profile.user));
+      setAvatarData(undefined);
       show('Profile saved.');
     } catch (saveError) {
       setError(saveError?.message || 'Unable to save your profile.');
@@ -73,11 +77,25 @@ export default function CustomerProfileScreen() {
     }
   };
 
+  const pickAvatar = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) return setError('Allow photo access to choose a profile image.');
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.55, base64: true });
+    const asset = result.canceled ? null : result.assets?.[0];
+    if (asset?.base64) setAvatarData(`data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
+  };
+
   return (
     <Screen footer={<CustomerTabs active="profile" />}>
       <Header title="Profile" subtitle="Manage your account and service address" right={<ThemeButton />} />
 
       <SectionLabel>Personal details</SectionLabel>
+      <Card style={{ alignItems: 'center', gap: 10 }}>
+        <Pressable onPress={pickAvatar} accessibilityRole="button" accessibilityLabel="Change profile photo">
+          {avatarData || user?.avatarUrl ? <Image source={{ uri: avatarData || user.avatarUrl }} style={{ width: 86, height: 86, borderRadius: 43 }} /> : <Avatar name={user?.name} size={86} />}
+        </Pressable>
+        <Button title="Change profile photo" variant="outline" size="sm" icon="camera-outline" onPress={pickAvatar} full={false} />
+      </Card>
       <Card style={{ gap: 13 }}>
         <Field label="Full name" required>
           <Input value={form.name} onChangeText={(value) => set('name', value)} autoCapitalize="words" />

@@ -5,6 +5,8 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 DROP TABLE IF EXISTS booking_events CASCADE;
+DROP TABLE IF EXISTS customer_documents CASCADE;
+DROP TABLE IF EXISTS user_profile_images CASCADE;
 DROP TABLE IF EXISTS notifications CASCADE;
 DROP TABLE IF EXISTS patient_reports CASCADE;
 DROP TABLE IF EXISTS extra_hour_requests CASCADE;
@@ -141,6 +143,27 @@ CREATE TABLE bookings (
 
 CREATE INDEX bookings_customer_idx ON bookings (customer_id);
 CREATE INDEX bookings_vendor_idx ON bookings (vendor_id);
+
+CREATE TABLE user_profile_images (
+  user_id    uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  mime_type  text NOT NULL CHECK (mime_type IN ('image/jpeg', 'image/png', 'image/webp')),
+  image_data bytea NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE customer_documents (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_id uuid NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+  customer_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  file_name  text NOT NULL,
+  mime_type  text NOT NULL,
+  size_bytes integer NOT NULL CHECK (size_bytes > 0 AND size_bytes <= 5242880),
+  content    bytea NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX customer_documents_booking_idx ON customer_documents (booking_id, created_at DESC);
+CREATE INDEX customer_documents_customer_idx ON customer_documents (customer_id, created_at DESC);
 CREATE INDEX bookings_staff_idx ON bookings (staff_id);
 CREATE INDEX bookings_status_idx ON bookings (status);
 CREATE INDEX bookings_date_idx ON bookings (scheduled_date);

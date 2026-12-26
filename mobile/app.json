@@ -12,7 +12,9 @@
     },
     "userInterfaceStyle": "automatic",
     "scheme": "aarogyanest-customer",
-    "extra": { "appMode": "customer" },
+    "extra": {
+      "appMode": "customer"
+    },
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
@@ -46,7 +48,8 @@
           ]
         }
       ],
-      "expo-splash-screen"
+      "expo-splash-screen",
+      "expo-sharing"
     ]
   }
 }

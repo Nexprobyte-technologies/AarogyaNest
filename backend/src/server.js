@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { assertConfig, config } from './config.js';
 import { pool } from './db/pool.js';
+import { ensureMobileMediaSchema } from './db/mobile-media.js';
 import { logError } from './utils/safeLog.js';
 
 assertConfig();
@@ -14,6 +15,8 @@ async function start() {
     console.error('[db] Check DATABASE_URL in backend/.env and make sure the database is running.');
     process.exit(1);
   }
+
+  await ensureMobileMediaSchema();
 
   const server = app.listen(config.port, () => {
     console.log(`[api] Trunestt API running at http://localhost:${config.port}`);

@@ -19,8 +19,10 @@ export const router = Router();
 /** Public profile for a signed-in user, including vendor / staff context. */
 export async function loadProfile(userId) {
   const { rows } = await query(
-    `SELECT id, role, partner_type, name, phone, email, city, address, created_at
-       FROM users WHERE id = $1`,
+    `SELECT u.id, u.role, u.partner_type, u.name, u.phone, u.email, u.city, u.address, u.created_at,
+            (SELECT 'data:' || i.mime_type || ';base64,' || encode(i.image_data, 'base64')
+               FROM user_profile_images i WHERE i.user_id = u.id) AS avatar_url
+       FROM users u WHERE u.id = $1`,
     [userId],
   );
   const user = rows[0];
@@ -176,7 +178,7 @@ router.patch(
   '/me',
   authenticate,
   asyncHandler(async (req, res) => {
-    if (req.user.role !== 'customer') throw forbidden('Only customer accounts can edit this profile.');
+    if (!['customer', 'partner'].includes(req.user.role)) throw forbidden('This account cannot edit a mobile profile.');
 
     const body = req.body || {};
     const name = body.name === undefined ? req.user.name : clean(body.name);
@@ -186,9 +188,22 @@ router.patch(
     const address = body.address === undefined ? req.user.address : clean(body.address) || null;
 
     if (name.length < 2) throw badRequest('Enter your full name.');
-    if (!phone || !isPhone(phone)) throw badRequest('Enter a valid phone number.');
+    if (phone && !isPhone(phone)) throw badRequest('Enter a valid phone number.');
     if (email && !isEmail(email)) throw badRequest('Enter a valid email address.');
-    if (city.length < 2) throw badRequest('Enter your city.');
+    if (req.user.role === 'customer' && city.length < 2) throw badRequest('Enter your city.');
+
+    const partnerFields = {};
+    if (req.user.role === 'partner' && req.user.partner_type === 'vendor' && req.vendor) {
+      partnerFields.company = body.company === undefined ? req.vendor.company : clean(body.company);
+      partnerFields.services = body.services === undefined ? req.vendor.services : clean(body.services);
+      if (partnerFields.company.length < 2) throw badRequest('Enter your company or agency name.');
+      if (partnerFields.services.length < 2) throw badRequest('Enter the services your company provides.');
+    } else if (req.user.role === 'partner' && req.user.partner_type === 'staff' && req.staff) {
+      partnerFields.skill = body.skill === undefined ? req.staff.skill : clean(body.skill);
+      partnerFields.experience = body.experience === undefined ? req.staff.experience : clean(body.experience);
+      if (partnerFields.skill.length < 2) throw badRequest('Enter your work type or skill.');
+      if (partnerFields.experience.length < 1) throw badRequest('Enter your experience.');
+    }
 
     const existing = await query(
       `SELECT id FROM users
@@ -202,12 +217,32 @@ router.patch(
       throw conflict('An account already exists with this phone or email.', 'ACCOUNT_EXISTS');
     }
 
+    const avatarData = body.avatarData;
+    if (avatarData !== undefined && avatarData !== null && avatarData !== '') {
+      const match = String(avatarData).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) throw badRequest('Choose a valid JPG, PNG or WEBP profile image.');
+      const image = Buffer.from(match[2], 'base64');
+      if (!image.length || image.length > 640 * 1024) throw badRequest('Profile images must be 640 KB or smaller.');
+      await query(
+        `INSERT INTO user_profile_images (user_id, mime_type, image_data, updated_at)
+         VALUES ($1, $2, $3, now())
+         ON CONFLICT (user_id) DO UPDATE SET mime_type = EXCLUDED.mime_type, image_data = EXCLUDED.image_data, updated_at = now()`,
+        [req.user.id, match[1], image],
+      );
+    } else if (avatarData === null || avatarData === '') {
+      await query(`DELETE FROM user_profile_images WHERE user_id = $1`, [req.user.id]);
+    }
+
     await query(
-      `UPDATE users
-          SET name = $1, phone = $2, email = $3, city = $4, address = $5
-        WHERE id = $6 AND role = 'customer'`,
-      [name, phone, email, city, address, req.user.id],
+      `UPDATE users SET name = $1, phone = $2, email = $3, city = $4, address = $5 WHERE id = $6`,
+      [name, phone || null, email, city || 'Avanashi', address, req.user.id],
     );
+
+    if (req.user.role === 'partner' && req.user.partner_type === 'vendor' && req.vendor) {
+      await query(`UPDATE vendors SET company = $1, phone = $2, city = $3, services = $4 WHERE id = $5`, [partnerFields.company, phone || null, city || 'Avanashi', partnerFields.services, req.vendor.id]);
+    } else if (req.user.role === 'partner' && req.user.partner_type === 'staff' && req.staff) {
+      await query(`UPDATE staff SET name = $1, phone = $2, skill = $3, experience = $4 WHERE id = $5`, [name, phone || null, partnerFields.skill, partnerFields.experience, req.staff.id]);
+    }
 
     return ok(res, await loadProfile(req.user.id));
   }),

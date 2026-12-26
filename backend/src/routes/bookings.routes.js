@@ -189,6 +189,87 @@ router.get(
   }),
 );
 
+// ------------------------------------------------------ customer documents
+router.get(
+  '/:id/documents',
+  asyncHandler(async (req, res) => {
+    if (req.user.role !== 'customer') throw forbidden('Only customers can view their booking documents.');
+    const row = await fetchBookingRowByRef(req.params.id);
+    if (!row) throw notFound('Booking not found.');
+    if (row.customer_id !== req.user.id) throw forbidden('You can only view documents for your own bookings.');
+    const { rows } = await query(
+      `SELECT id, booking_id, file_name, mime_type, size_bytes, created_at
+         FROM customer_documents WHERE booking_id = $1 AND customer_id = $2 ORDER BY created_at DESC`,
+      [row.id, req.user.id],
+    );
+    return ok(res, rows.map((doc) => ({
+      id: doc.id,
+      bookingId: doc.booking_id,
+      fileName: doc.file_name,
+      mimeType: doc.mime_type,
+      sizeBytes: toNum(doc.size_bytes),
+      createdAt: doc.created_at,
+    })));
+  }),
+);
+
+router.post(
+  '/:id/documents',
+  asyncHandler(async (req, res) => {
+    if (req.user.role !== 'customer') throw forbidden('Only customers can upload booking documents.');
+    const row = await fetchBookingRowByRef(req.params.id);
+    if (!row) throw notFound('Booking not found.');
+    if (row.customer_id !== req.user.id) throw forbidden('You can only upload documents to your own bookings.');
+
+    const fileName = clean(req.body?.fileName).replace(/[\\/\u0000-\u001f]/g, '').slice(0, 180);
+    const mimeType = clean(req.body?.mimeType).toLowerCase();
+    const contentBase64 = clean(req.body?.contentBase64);
+    const allowedTypes = new Set([
+      'application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'text/plain',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ]);
+    if (!fileName) throw badRequest('Choose a document to upload.');
+    if (!allowedTypes.has(mimeType)) throw badRequest('Upload a PDF, image, text or Word document.');
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(contentBase64)) throw badRequest('The selected document could not be read. Please choose it again.');
+    const content = Buffer.from(contentBase64, 'base64');
+    if (!content.length || content.length > 5 * 1024 * 1024) throw badRequest('Documents must be 5 MB or smaller.');
+
+    const { rows } = await query(
+      `INSERT INTO customer_documents (booking_id, customer_id, file_name, mime_type, size_bytes, content)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, booking_id, file_name, mime_type, size_bytes, created_at`,
+      [row.id, req.user.id, fileName, mimeType, content.length, content],
+    );
+    const doc = rows[0];
+    return ok(res, { id: doc.id, bookingId: doc.booking_id, fileName: doc.file_name, mimeType: doc.mime_type, sizeBytes: toNum(doc.size_bytes), createdAt: doc.created_at }, 201);
+  }),
+);
+
+router.get(
+  '/documents/:documentId',
+  asyncHandler(async (req, res) => {
+    if (req.user.role !== 'customer') throw forbidden('Only customers can download booking documents.');
+    const { rows } = await query(
+      `SELECT id, file_name, mime_type, content FROM customer_documents WHERE id = $1 AND customer_id = $2`,
+      [req.params.documentId, req.user.id],
+    );
+    const doc = rows[0];
+    if (!doc) throw notFound('Document not found.');
+    return ok(res, { id: doc.id, fileName: doc.file_name, mimeType: doc.mime_type, contentBase64: Buffer.from(doc.content).toString('base64') });
+  }),
+);
+
+router.delete(
+  '/documents/:documentId',
+  asyncHandler(async (req, res) => {
+    if (req.user.role !== 'customer') throw forbidden('Only customers can remove their booking documents.');
+    const { rows } = await query(`DELETE FROM customer_documents WHERE id = $1 AND customer_id = $2 RETURNING id`, [req.params.documentId, req.user.id]);
+    if (!rows.length) throw notFound('Document not found.');
+    return ok(res, { id: rows[0].id, deleted: true });
+  }),
+);
+
 // --------------------------------------------- customer: cancel own booking
 router.post(
   '/:id/cancel',

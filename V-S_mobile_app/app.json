@@ -45,7 +45,8 @@
                                                                           ]
                                      }
                                  ],
-                                 "expo-splash-screen"
+                                 "expo-splash-screen",
+                                 "expo-image-picker"
                              ],
                  "extra":  {
                                "appMode":  "partner"

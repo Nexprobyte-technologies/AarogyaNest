@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { RefreshControl, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 import { Text } from '../../components/LocalizedText.jsx';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../api/client.js';
@@ -270,6 +273,8 @@ export function BookingDetailScreen({ params = {} }) {
         </View>
       ) : null}
 
+      <BookingDocuments bookingId={booking.id} />
+
       <Card style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <SectionLabel style={{ marginTop: 0 }}>Live tracking</SectionLabel>
@@ -334,4 +339,64 @@ export function BookingDetailScreen({ params = {} }) {
       ) : null}
     </Screen>
   );
+}
+
+function BookingDocuments({ bookingId }) {
+  const { c } = useTheme();
+  const { show } = useToast();
+  const { data, loading, error, reload, setData } = useLoad(() => api(`/bookings/${encodeURIComponent(bookingId)}/documents`), [bookingId]);
+  const [busy, setBusy] = useState(false);
+  const documents = Array.isArray(data) ? data : [];
+  const upload = async () => {
+    if (busy) return;
+    const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true, multiple: false, type: ['application/pdf', 'image/*', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'] });
+    const file = result.canceled ? null : result.assets?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) return show('Choose a document that is 5 MB or smaller.', 'error');
+    const extension = String(file.name || '').split('.').pop()?.toLowerCase();
+    const mimeByExtension = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', txt: 'text/plain', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+    const mimeType = file.mimeType && file.mimeType !== 'application/octet-stream' ? file.mimeType : mimeByExtension[extension] || '';
+    if (!mimeType) return show('Choose a PDF, image, text or Word document.', 'error');
+    setBusy(true);
+    try {
+      const contentBase64 = await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.Base64 });
+      const saved = await api(`/bookings/${encodeURIComponent(bookingId)}/documents`, { method: 'POST', body: { fileName: file.name, mimeType, contentBase64 } });
+      setData((current) => [saved, ...(Array.isArray(current) ? current : [])]);
+      show('Document saved to this booking.');
+    } catch (err) { show(err?.message || 'Unable to upload the document.', 'error'); }
+    finally { setBusy(false); }
+  };
+  const open = async (document) => {
+    setBusy(true);
+    try {
+      const saved = await api(`/bookings/documents/${encodeURIComponent(document.id)}`);
+      const safeName = String(saved.fileName || 'document').replace(/[\\/:*?"<>|]/g, '_');
+      const uri = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
+      await FileSystem.writeAsStringAsync(uri, saved.contentBase64, { encoding: FileSystem.EncodingType.Base64 });
+      if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: saved.mimeType, dialogTitle: saved.fileName });
+      else show('Document saved in the app cache; sharing is unavailable on this device.', 'error');
+    } catch (err) { show(err?.message || 'Unable to open the document.', 'error'); }
+    finally { setBusy(false); }
+  };
+  const remove = async (document) => {
+    try {
+      await api(`/bookings/documents/${encodeURIComponent(document.id)}`, { method: 'DELETE' });
+      setData((current) => (Array.isArray(current) ? current.filter((item) => item.id !== document.id) : []));
+      show('Document removed.');
+    } catch (err) { show(err?.message || 'Unable to remove the document.', 'error'); }
+  };
+  const sizeLabel = (bytes) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return <Card style={{ gap: 11 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+      <SectionLabel style={{ marginTop: 0 }}>Booking documents ({documents.length})</SectionLabel>
+      <Button title="Upload" size="sm" icon="cloud-upload-outline" onPress={upload} loading={busy} full={false} />
+    </View>
+    <Text style={{ color: c.muted, fontSize: 12.5, lineHeight: 18 }}>Save prescriptions, referral letters and other documents with this booking. PDF, images, text and Word files up to 5 MB.</Text>
+    {loading && !data ? <Text style={{ color: c.muted, fontSize: 13 }}>Loading saved documents…</Text> : error ? <ErrorBox message={error} onRetry={reload} /> : documents.length === 0 ? <Text style={{ color: c.faint, fontSize: 13 }}>No documents saved for this booking yet.</Text> : documents.map((document) => <View key={document.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, borderTopWidth: 1, borderTopColor: c.border, paddingTop: 10 }}>
+      <Ionicons name="document-text-outline" size={21} color={c.primary} />
+      <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: c.text, fontWeight: '700', fontSize: 13 }}>{document.fileName}</Text><Text style={{ color: c.faint, fontSize: 11.5 }}>{sizeLabel(document.sizeBytes || 0)} · {fmtDateTime(document.createdAt)}</Text></View>
+      <Button title="Open" size="sm" variant="outline" onPress={() => open(document)} full={false} />
+      <Button title="Delete" size="sm" variant="danger" onPress={() => remove(document)} full={false} />
+    </View>)}
+  </Card>;
 }
