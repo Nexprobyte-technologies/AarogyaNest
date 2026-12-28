@@ -74,7 +74,7 @@ export default function CustomerProfileScreen() {
   };
 
   return (
-    <Screen footer={<CustomerTabs active="profile" />}>
+    <Screen floatingFooter footer={<CustomerTabs active="profile" />}>
       <Header title="Profile" subtitle="Manage your account and service address" right={<ThemeButton />} />
 
       <SectionLabel>Personal details</SectionLabel>

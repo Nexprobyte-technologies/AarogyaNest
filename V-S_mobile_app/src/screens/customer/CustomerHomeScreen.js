@@ -59,6 +59,7 @@ export default function CustomerHomeScreen() {
   return (
     <Screen
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.primary} colors={[c.primary]} />}
+      floatingFooter
       footer={<CustomerTabs active="home" />}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4 }}>

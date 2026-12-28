@@ -7,6 +7,7 @@ import { useTheme } from '../theme/ThemeContext.js';
 import { useNav } from '../navigation/NavContext.js';
 import { digitsOnly, fmtDateTime, fmtDay, formatCardNumber, formatExpiry, inr } from '../lib/format.js';
 import { useLoad } from '../lib/useLoad.js';
+import BottomTabBar from './BottomTabBar.jsx';
 import {
   Badge,
   Button,
@@ -374,71 +375,36 @@ export function SubscriptionPanel({ plans = [], onPaid }) {
 /* --------------------------------------------------------------- customer tabs */
 
 const CUSTOMER_TAB_ITEMS = [
-  { key: 'home', name: 'CustomerHome', label: 'Home', icon: 'home-outline', iconActive: 'home' },
-  { key: 'bookings', name: 'Bookings', label: 'Bookings', icon: 'calendar-outline', iconActive: 'calendar' },
-  { key: 'alerts', name: 'Notifications', label: 'Alerts', icon: 'notifications-outline', iconActive: 'notifications' },
-  { key: 'profile', name: 'CustomerProfile', label: 'Profile', icon: 'person-circle-outline', iconActive: 'person-circle' },
-  { key: 'settings', name: 'CustomerSettings', label: 'Settings', icon: 'settings-outline', iconActive: 'settings' },
+  { key: 'home', name: 'CustomerHome', label: 'Home', icon: 'home-outline' },
+  { key: 'bookings', name: 'Bookings', label: 'Bookings', icon: 'calendar-outline' },
+  { key: 'alerts', name: 'Notifications', label: 'Alerts', icon: 'notifications-outline' },
+  { key: 'profile', name: 'CustomerProfile', label: 'Profile', icon: 'person-circle-outline' },
+  { key: 'settings', name: 'CustomerSettings', label: 'Settings', icon: 'settings-outline' },
 ];
 
 export function CustomerTabs({ active }) {
-  const { c } = useTheme();
   const nav = useNav();
   const { data } = useLoad(() => api('/notifications?limit=1'));
   const unread = data?.unread || 0;
 
+  const tabs = CUSTOMER_TAB_ITEMS.map((item) => ({
+    key: item.key,
+    name: item.name,
+    label: item.label,
+    icon: item.icon,
+    badge: item.key === 'alerts' ? unread : 0,
+  }));
+
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: -4 }}>
-      {CUSTOMER_TAB_ITEMS.map((item) => {
-        const isActive = item.key === active;
-        const tint = isActive ? c.primary : c.muted;
-        return (
-          <Pressable
-            key={item.key}
-            onPress={() => {
-              if (isActive) return;
-              if (item.key === 'alerts') nav.reset('Notifications', { tab: true });
-              else nav.reset(item.name, { tab: true });
-            }}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
-            style={({ pressed }) => ({
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              paddingVertical: 6,
-              gap: 3,
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <View>
-              <Ionicons name={isActive ? item.iconActive : item.icon} size={22} color={tint} />
-              {item.key === 'alerts' && unread > 0 ? (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: -4,
-                    right: -9,
-                    minWidth: 16,
-                    height: 16,
-                    paddingHorizontal: 4,
-                    borderRadius: 8,
-                    backgroundColor: c.red,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text style={{ color: c.mode === 'dark' ? '#2A0808' : '#fff', fontSize: 9, fontWeight: '800' }}>
-                    {unread > 9 ? '9+' : unread}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-            <Text style={{ fontSize: 11, fontWeight: isActive ? '800' : '600', color: tint }}>{item.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <BottomTabBar
+      tabs={tabs}
+      activeKey={active}
+      onPress={(tab) => {
+        if (tab.key === active) return;
+        if (tab.key === 'alerts') nav.reset('Notifications', { tab: true });
+        else nav.reset(tab.name, { tab: true });
+      }}
+    />
   );
 }
 

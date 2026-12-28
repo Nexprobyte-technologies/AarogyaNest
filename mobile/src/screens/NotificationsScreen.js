@@ -76,6 +76,7 @@ export default function NotificationsScreen({ params = {} }) {
   return (
     <Screen
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.primary} colors={[c.primary]} />}
+      floatingFooter
       footer={params.tab ? <CustomerTabs active="alerts" /> : null}
     >
       <Header

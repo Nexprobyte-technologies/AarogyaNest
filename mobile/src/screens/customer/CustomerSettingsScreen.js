@@ -51,7 +51,7 @@ export default function CustomerSettingsScreen() {
   };
 
   return (
-    <Screen footer={<CustomerTabs active="settings" />}>
+    <Screen floatingFooter footer={<CustomerTabs active="settings" />}>
       <Header title="Settings" subtitle="Personalize how Trunestt works for you" right={<ThemeButton />} />
 
       <SectionLabel>App language</SectionLabel>

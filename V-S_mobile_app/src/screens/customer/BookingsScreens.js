@@ -62,6 +62,7 @@ export function BookingsScreen() {
   return (
     <Screen
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.primary} colors={[c.primary]} />}
+      floatingFooter
       footer={<CustomerTabs active="bookings" />}
     >
       <Header

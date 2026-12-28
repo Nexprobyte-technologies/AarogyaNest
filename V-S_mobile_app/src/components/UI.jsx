@@ -104,7 +104,7 @@ export function useLocalizedAlert() {
 
 /* ------------------------------------------------------------- primitives */
 
-export function Screen({ children, scroll = true, refreshControl, contentStyle, footer, style, scrollRef }) {
+export function Screen({ children, scroll = true, refreshControl, contentStyle, footer, floatingFooter = false, style, scrollRef }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const inner = (
@@ -152,14 +152,23 @@ export function Screen({ children, scroll = true, refreshControl, contentStyle, 
       )}
       {footer ? (
         <View
-          style={{
-            paddingHorizontal: 16,
-            paddingTop: 10,
-            paddingBottom: Math.max(insets.bottom, 10),
-            borderTopWidth: 1,
-            borderTopColor: c.border,
-            backgroundColor: c.surface,
-          }}
+          style={
+            floatingFooter
+              ? {
+                  paddingHorizontal: 14,
+                  paddingTop: 6,
+                  paddingBottom: Math.max(insets.bottom, 12),
+                  backgroundColor: 'transparent',
+                }
+              : {
+                  paddingHorizontal: 16,
+                  paddingTop: 10,
+                  paddingBottom: Math.max(insets.bottom, 10),
+                  borderTopWidth: 1,
+                  borderTopColor: c.border,
+                  backgroundColor: c.surface,
+                }
+          }
         >
           {footer}
         </View>
