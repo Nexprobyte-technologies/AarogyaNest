@@ -23,8 +23,10 @@ import { CustomerTabs } from '../components/BookingBits.jsx';
 export default function NotificationsScreen({ params = {} }) {
   const { c } = useTheme();
   const { show } = useToast();
-  const { data, loading, refreshing, error, reload, refresh, setData } = useLoad(() =>
-    api('/notifications?limit=50'),
+  const { data, loading, refreshing, error, reload, refresh, setData } = useLoad(
+    () => api('/notifications?limit=50'),
+    [],
+    { pollInterval: 15000 },
   );
   const [filter, setFilter] = useState('all');
   const [busyId, setBusyId] = useState('');

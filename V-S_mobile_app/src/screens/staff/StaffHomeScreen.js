@@ -113,7 +113,7 @@ export default function StaffHomeScreen() {
       duties: Array.isArray(duties) ? duties : [],
       unread: notif?.unread || 0,
     };
-  });
+  }, [], { pollInterval: 15000 });
 
   const staff = data?.staff || ctxStaff || {};
   const stats = data?.stats || {};

@@ -265,12 +265,19 @@ router.post(
       const v = await query(`SELECT id FROM vendors WHERE id = $1`, [vendorId]);
       if (!v.rows.length) throw badRequest('Selected vendor does not exist.');
     }
+    let staffRow = null;
     if (staffId) {
       if (!UUID_RE.test(staffId)) throw badRequest('Invalid staff member.');
-      const s = await query(`SELECT id, vendor_id FROM staff WHERE id = $1`, [staffId]);
-      const staffRow = s.rows[0];
+      const s = await query(`SELECT id, name, user_id, vendor_id FROM staff WHERE id = $1`, [staffId]);
+      staffRow = s.rows[0];
       if (!staffRow) throw badRequest('Selected staff member does not exist.');
       if (!vendorId && staffRow.vendor_id) vendorId = staffRow.vendor_id;
+    }
+
+    let vendorOwnerId = null;
+    if (vendorId) {
+      const v = await query(`SELECT user_id FROM vendors WHERE id = $1`, [vendorId]);
+      vendorOwnerId = v.rows[0]?.user_id || null;
     }
 
     let status = clean(body.status);
@@ -326,6 +333,22 @@ router.post(
         `Booking ${code} confirmed`,
         `${service.name} • ${date} ${time} • Total ₹${total}`,
       );
+      if (vendorId && vendorOwnerId) {
+        await notifyUser(
+          client,
+          vendorOwnerId,
+          `New booking assigned - ${code}`,
+          `${service.name} • ${date} ${time} • ${address}`,
+        );
+      }
+      if (staffId && staffRow?.user_id) {
+        await notifyUser(
+          client,
+          staffRow.user_id,
+          `New duty assigned - ${code}`,
+          `${service.name} • ${date} ${time} • ${address}`,
+        );
+      }
       return id;
     });
 
@@ -427,6 +450,13 @@ router.patch(
       staffId = next;
     }
 
+    const vendorChanged = vendorId !== row.vendor_id;
+    let newVendorOwnerId = null;
+    if (vendorChanged && vendorId) {
+      const v = await query(`SELECT user_id FROM vendors WHERE id = $1`, [vendorId]);
+      newVendorOwnerId = v.rows[0]?.user_id || null;
+    }
+
     if (body.status !== undefined) {
       const next = clean(body.status);
       if (!STATUSES.includes(next)) throw badRequest('Invalid booking status.');
@@ -493,6 +523,14 @@ router.patch(
         `Booking ${row.code} updated`,
         `${serviceName} • ${date} ${time} • ${status}`,
       );
+      if (vendorChanged && vendorId && newVendorOwnerId) {
+        await notifyUser(
+          client,
+          newVendorOwnerId,
+          `Booking ${row.code} assigned`,
+          `${serviceName} • ${date} ${time} • ${address}`,
+        );
+      }
       if (newStaffRow?.user_id && newStaffRow.id !== row.staff_id) {
         await notifyUser(
           client,
@@ -562,6 +600,13 @@ router.patch(
       status = 'Booked';
     }
 
+    const vendorChanged = vendorId !== row.vendor_id;
+    let vendorOwnerId = null;
+    if (vendorChanged && vendorId) {
+      const v = await query(`SELECT user_id FROM vendors WHERE id = $1`, [vendorId]);
+      vendorOwnerId = v.rows[0]?.user_id || null;
+    }
+
     const eta = body.eta !== undefined ? clean(body.eta) || '—' : row.eta;
 
     await withTransaction(async (client) => {
@@ -587,11 +632,19 @@ router.patch(
           ? `${row.service_name} assigned to ${staffRow.name}.`
           : `${row.service_name} • ${status}`,
       );
+      if (vendorChanged && vendorId && vendorOwnerId) {
+        await notifyUser(
+          client,
+          vendorOwnerId,
+          `New booking assigned - ${row.code}`,
+          `${row.service_name} • ${row.scheduled_date} ${row.scheduled_time} • ${row.address}`,
+        );
+      }
       if (staffRow?.user_id && staffId !== row.staff_id) {
         await notifyUser(
           client,
           staffRow.user_id,
-          `New duty assigned • ${row.code}`,
+          `New duty assigned - ${row.code}`,
           `${row.service_name} • ${row.scheduled_date} ${row.scheduled_time} • ${row.address}`,
         );
       }

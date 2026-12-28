@@ -170,7 +170,7 @@ export default function VendorHomeScreen() {
       dash,
       unread: notif?.unread || 0,
     };
-  });
+  }, [], { pollInterval: 15000 });
 
   const vendor = data?.vendor || ctxVendor;
   const blocked = vendor?.status === 'Blocked' || (!data && error && /blocked/i.test(error));

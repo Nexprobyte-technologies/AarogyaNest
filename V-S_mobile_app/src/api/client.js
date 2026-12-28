@@ -64,6 +64,19 @@ export async function resetApiBase() {
 }
 
 export async function loadStoredSettings() {
+  // A production build with a configured API URL must always use that URL.
+  // Never reuse a server address saved by an older dev build (10.0.2.2, localhost,
+  // LAN IP, etc.), otherwise the APK can silently keep reading a local database.
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    apiBase = DEFAULT_BASE.replace(/\/+$/, '');
+    try {
+      await AsyncStorage.removeItem(BASE_KEY);
+      if (APP_MODE === 'customer') await AsyncStorage.removeItem('aarogyanest_api_base');
+    } catch {
+      /* ignore */
+    }
+    return;
+  }
   try {
     let saved = await AsyncStorage.getItem(BASE_KEY);
     if (!saved && APP_MODE === 'customer') {

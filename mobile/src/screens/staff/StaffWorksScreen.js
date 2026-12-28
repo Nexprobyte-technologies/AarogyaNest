@@ -26,7 +26,7 @@ export default function StaffWorksScreen() {
   const { data, loading, refreshing, error, reload, refresh, setData } = useLoad(async () => {
     const list = await api('/staff/works');
     return Array.isArray(list) ? list : [];
-  });
+  }, [], { pollInterval: 15000 });
 
   const [busyId, setBusyId] = useState('');
 

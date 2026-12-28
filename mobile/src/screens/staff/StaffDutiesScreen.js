@@ -74,7 +74,7 @@ export default function StaffDutiesScreen() {
       duties: Array.isArray(duties) ? duties : [],
       completed: Array.isArray(completed) ? completed : [],
     };
-  });
+  }, [], { pollInterval: 15000 });
 
   const [tab, setTab] = useState('active');
   const [busy, setBusy] = useState('');

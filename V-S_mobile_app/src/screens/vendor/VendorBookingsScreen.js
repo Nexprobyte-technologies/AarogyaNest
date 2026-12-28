@@ -41,7 +41,7 @@ export default function VendorBookingsScreen() {
       bookings: Array.isArray(bookings) ? bookings : [],
       staff: Array.isArray(staff) ? staff : [],
     };
-  });
+  }, [], { pollInterval: 15000 });
 
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');

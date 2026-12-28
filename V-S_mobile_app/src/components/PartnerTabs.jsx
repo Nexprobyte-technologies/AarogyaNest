@@ -30,7 +30,7 @@ export default function PartnerTabs() {
   const partnerType = user?.partnerType || user?.partner_type;
   const tabs = partnerType === 'vendor' ? VENDOR_TABS : STAFF_TABS;
   const activeRoot = nav.stack[0]?.name;
-  const { data } = useLoad(() => api('/notifications?limit=1'), [activeRoot]);
+  const { data } = useLoad(() => api('/notifications?limit=1'), [activeRoot], { pollInterval: 15000 });
   const unread = data?.unread || 0;
 
   return (
