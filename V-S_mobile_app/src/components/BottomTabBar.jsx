@@ -42,15 +42,15 @@ export default function BottomTabBar({ tabs, activeKey, onPress }) {
               flex: 1,
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 3,
-              paddingVertical: 9,
+              minHeight: 48,
+              paddingVertical: 12,
               borderRadius: 28,
               backgroundColor: active ? (dark ? c.surface3 : '#E8EDEA') : 'transparent',
               opacity: pressed ? 0.7 : 1,
             })}
           >
             <View>
-              <Ionicons name={tab.icon} size={22} color={tint} />
+              <Ionicons name={tab.icon} size={24} color={tint} />
               {tab.badge > 0 ? (
                 <View
                   style={{
@@ -72,7 +72,6 @@ export default function BottomTabBar({ tabs, activeKey, onPress }) {
                 </View>
               ) : null}
             </View>
-            <Text style={{ fontSize: 10.5, fontWeight: active ? '800' : '600', color: tint }}>{tab.label}</Text>
           </Pressable>
         );
       })}
