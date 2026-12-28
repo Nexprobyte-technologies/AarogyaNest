@@ -1,4 +1,5 @@
 import { createRequestHandler } from '../src/app.js';
+import { ensureMobileMediaSchema } from '../src/db/mobile-media.js';
 import { logError } from '../src/utils/safeLog.js';
 
 /**
@@ -16,6 +17,19 @@ try {
 } catch (err) {
   initError = err;
   logError('[api] initialization failed', err);
+}
+
+// Lazily make sure tables added after the initial deployment exist in the
+// production database (the standalone server does this on startup too).
+let schemaPromise = null;
+function ensureSchema() {
+  if (!schemaPromise) {
+    schemaPromise = ensureMobileMediaSchema().catch((err) => {
+      schemaPromise = null;
+      throw err;
+    });
+  }
+  return schemaPromise;
 }
 
 export default function handler(req, res) {
@@ -36,5 +50,22 @@ export default function handler(req, res) {
     return Promise.resolve();
   }
 
-  return handleRequest(req, res);
+  return ensureSchema()
+    .then(() => handleRequest(req, res))
+    .catch((err) => {
+      logError('[api] schema setup failed', err);
+      if (!res.headersSent && !res.writableEnded) {
+        res.statusCode = 500;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: {
+              code: 'INTERNAL_ERROR',
+              message: 'Something went wrong on the server. Please try again.',
+            },
+          }),
+        );
+      }
+    });
 }
