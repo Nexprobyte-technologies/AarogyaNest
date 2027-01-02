@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Animated, Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Text } from '../../components/LocalizedText.jsx';
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.js';
 import { useNav } from '../../navigation/NavContext.js';
@@ -31,42 +31,42 @@ import { SubscriptionPanel } from '../../components/BookingBits.jsx';
 const QUICK_ACTIONS = [
   {
     screen: 'VendorBookings',
-    icon: 'calendar-outline',
+    image: require('../../../assets/quick-actions/available-work.jpg'),
     tone: 'blue',
     title: 'Bookings & Assign',
     sub: 'Accept open work & assign staff',
   },
   {
     screen: 'VendorStaff',
-    icon: 'people-outline',
+    image: require('../../../assets/quick-actions/my-duties.jpg'),
     tone: 'violet',
     title: 'Staff',
     sub: 'Add, edit & set availability',
   },
   {
     screen: 'VendorEarnings',
-    icon: 'wallet-outline',
+    image: require('../../../assets/quick-actions/my-reports.jpg'),
     tone: 'green',
     title: 'Earnings',
     sub: 'Booking revenue & payments',
   },
   {
     screen: 'VendorExtraHours',
-    icon: 'time-outline',
+    image: require('../../../assets/quick-actions/extra-hours.jpg'),
     tone: 'amber',
     title: 'Extra Hours',
     sub: 'Approve or reject requests',
   },
   {
     screen: 'VendorReports',
-    icon: 'document-text-outline',
+    image: require('../../../assets/quick-actions/my-reports.jpg'),
     tone: 'teal',
     title: 'Patient Reports',
     sub: 'Reports from your staff',
   },
   {
     screen: 'VendorSubscription',
-    icon: 'card-outline',
+    image: require('../../../assets/quick-actions/extra-hours.jpg'),
     tone: 'gray',
     title: 'Subscription',
     sub: 'Plan, expiry & billing',
@@ -78,31 +78,36 @@ function StatTile({ icon, tone, value, label, c }) {
   return (
     <View
       style={{
-        flexBasis: '47%',
-        flexGrow: 1,
-        backgroundColor: c.surface,
-        borderWidth: 1,
-        borderColor: c.border,
-        borderRadius: 16,
-        padding: 13,
-        gap: 8,
+        width: 84,
+        height: 104,
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        paddingVertical: 5,
+        flexShrink: 0,
       }}
     >
       <View
         style={{
-          width: 36,
-          height: 36,
+          width: 42,
+          height: 42,
           borderRadius: 12,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: t.bg,
         }}
       >
-        <Ionicons name={icon} size={18} color={t.fg} />
+        <FontAwesome name={icon} size={19} color={t.fg} />
       </View>
-      <View>
-        <Text style={{ fontSize: 19, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>{value}</Text>
-        <Text style={{ fontSize: 12, color: c.muted, marginTop: 1 }}>{label}</Text>
+      <View style={{ alignItems: 'center', width: '100%', marginTop: 5 }}>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: c.text, lineHeight: 19 }}>{value}</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.78}
+          style={{ width: '100%', textAlign: 'center', fontSize: 10, color: c.muted, lineHeight: 12, marginTop: 1 }}
+        >
+          {label}
+        </Text>
       </View>
     </View>
   );
@@ -384,54 +389,36 @@ export default function VendorHomeScreen() {
         <Ionicons name="chevron-forward" size={18} color={c.muted} />
       </Card>
 
-      <SectionLabel>At a glance</SectionLabel>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <StatTile c={c} icon="calendar-outline" tone="blue" value={stats.bookings ?? 0} label="Total bookings" />
-        <StatTile c={c} icon="sync-outline" tone="amber" value={stats.activeBookings ?? 0} label="Active duties" />
-        <StatTile c={c} icon="people-outline" tone="violet" value={stats.staffCount ?? 0} label="Team members" />
-        <StatTile c={c} icon="wallet-outline" tone="green" value={inr(stats.totalBookingValue ?? 0)} label="Total booking value" />
-      </View>
+      <SectionLabel
+        right={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text style={{ color: c.primary, fontSize: 11, fontWeight: '700' }}>4 stats · Swipe</Text>
+            <Ionicons name="chevron-forward" size={14} color={c.primary} />
+          </View>
+        }
+      >
+        At a glance
+      </SectionLabel>
+      <ScrollView
+        horizontal
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToAlignment="start"
+        snapToInterval={94}
+        contentContainerStyle={{ gap: 10, paddingRight: 20 }}
+      >
+        <StatTile c={c} icon="calendar" tone="blue" value={stats.bookings ?? 0} label="Total bookings" />
+        <StatTile c={c} icon="tasks" tone="amber" value={stats.activeBookings ?? 0} label="Active duties" />
+        <StatTile c={c} icon="users" tone="violet" value={stats.staffCount ?? 0} label="Team members" />
+        <StatTile c={c} icon="money" tone="green" value={inr(stats.totalBookingValue ?? 0)} label="Booking value" />
+      </ScrollView>
 
       <SectionLabel>Quick actions</SectionLabel>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {QUICK_ACTIONS.map((action) => {
-          const t = toneColors(c, action.tone);
-          return (
-            <Pressable
-              key={action.screen}
-              onPress={() => nav.push(action.screen)}
-              accessibilityRole="button"
-              style={({ pressed }) => ({
-                flexBasis: '47%',
-                flexGrow: 1,
-                backgroundColor: c.surface,
-                borderWidth: 1,
-                borderColor: c.border,
-                borderRadius: 16,
-                padding: 13,
-                gap: 8,
-                opacity: pressed ? 0.85 : 1,
-              })}
-            >
-              <View
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 13,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: t.bg,
-                }}
-              >
-                <Ionicons name={action.icon} size={19} color={t.fg} />
-              </View>
-              <View>
-                <Text style={{ fontSize: 13.8, fontWeight: '800', color: c.text }}>{action.title}</Text>
-                <Text style={{ fontSize: 11.8, color: c.muted, marginTop: 1, lineHeight: 16 }}>{action.sub}</Text>
-              </View>
-            </Pressable>
-          );
-        })}
+        {QUICK_ACTIONS.map((action) => (
+          <QuickActionTile key={action.screen} action={action} c={c} onPress={() => nav.push(action.screen)} />
+        ))}
       </View>
 
       <SectionLabel
@@ -472,5 +459,80 @@ export default function VendorHomeScreen() {
         </View>
       )}
     </Screen>
+  );
+}
+
+function QuickActionTile({ action, c, onPress }) {
+  const t = toneColors(c, action.tone);
+  const progress = useRef(new Animated.Value(0)).current;
+  const hovered = useRef(false);
+  const animateTo = (active) => {
+    Animated.spring(progress, {
+      toValue: active ? 1 : 0,
+      speed: 22,
+      bounciness: 4,
+      useNativeDriver: false,
+    }).start();
+  };
+  const backgroundColor = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [c.surface, t.bg],
+  });
+  const borderColor = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [c.border, t.fg],
+  });
+  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.985] });
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onHoverIn={() => {
+        hovered.current = true;
+        animateTo(true);
+      }}
+      onHoverOut={() => {
+        hovered.current = false;
+        animateTo(false);
+      }}
+      onPressIn={() => animateTo(true)}
+      onPressOut={() => animateTo(hovered.current)}
+      accessibilityRole="button"
+      accessibilityLabel={`${action.title}. ${action.sub}`}
+      style={{ flexBasis: '48%', flexGrow: 1, minWidth: 0 }}
+    >
+      <Animated.View
+        style={{
+          justifyContent: 'flex-start',
+          backgroundColor,
+          borderWidth: 1,
+          borderColor,
+          borderRadius: 18,
+          padding: 0,
+          overflow: 'hidden',
+          shadowColor: c.shadow,
+          shadowOpacity: c.mode === 'dark' ? 0.18 : 0.04,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 3 },
+          elevation: 1,
+          transform: [{ scale }],
+        }}
+      >
+        <View
+          style={{
+            width: '100%',
+            aspectRatio: 1.6,
+            overflow: 'hidden',
+            borderRadius: 14,
+          }}
+        >
+          <Image source={action.image} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+        </View>
+        <View style={{ paddingHorizontal: 10, paddingVertical: 9 }}>
+          <Text numberOfLines={1} style={{ fontSize: 13.8, fontWeight: '800', color: c.text }}>{action.title}</Text>
+          <Text numberOfLines={2} style={{ fontSize: 11.5, color: c.muted, marginTop: 2, lineHeight: 15 }}>{action.sub}</Text>
+        </View>
+      </Animated.View>
+    </Pressable>
   );
 }

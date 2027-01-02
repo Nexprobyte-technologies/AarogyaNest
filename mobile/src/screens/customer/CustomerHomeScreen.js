@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
+  Animated,
+  Image,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -8,17 +10,17 @@ import {
   View,
 } from 'react-native';
 import { Text } from '../../components/LocalizedText.jsx';
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.js';
 import { useNav } from '../../navigation/NavContext.js';
 import { useTheme } from '../../theme/ThemeContext.js';
-import { categoryIcon, firstName, inr, withAlpha } from '../../lib/format.js';
+import { categoryIcon, firstName, fmtDay, inr, toneColors, withAlpha } from '../../lib/format.js';
 import { useLoad } from '../../lib/useLoad.js';
 import {
   Avatar,
   Button,
+  Card,
   EmptyState,
   ErrorBox,
   IconButton,
@@ -26,15 +28,45 @@ import {
   Loader,
   Notice,
   Screen,
+  SectionLabel,
+  StatusPill,
   ThemeButton,
   useLocalizedAlert,
 } from '../../components/UI.jsx';
 import { CustomerTabs } from '../../components/BookingBits.jsx';
 
-const STEPS = [
-  { icon: 'search-outline', title: 'Choose a service', text: 'MedAlpha, Clean Care or Physio Care' },
-  { icon: 'calendar-outline', title: 'Pick date & pay', text: 'UPI, Card, Wallet or cash after service' },
-  { icon: 'navigate-outline', title: 'Track live', text: 'Follow every step until it is completed' },
+const QUICK_ACTIONS = [
+  {
+    key: 'book',
+    image: require('../../../assets/quick-actions/available-work.jpg'),
+    tone: 'blue',
+    title: 'Book a Service',
+    sub: 'Nursing, cleaning & physio care',
+  },
+  {
+    key: 'bookings',
+    screen: 'Bookings',
+    image: require('../../../assets/quick-actions/my-duties.jpg'),
+    tone: 'violet',
+    title: 'My Bookings',
+    sub: 'Track & manage your visits',
+  },
+  {
+    key: 'alerts',
+    screen: 'Notifications',
+    image: require('../../../assets/quick-actions/extra-hours.jpg'),
+    tone: 'amber',
+    title: 'Notifications',
+    sub: 'Updates on your bookings',
+  },
+  {
+    key: 'profile',
+    screen: 'CustomerProfile',
+    image: require('../../../assets/quick-actions/my-reports.jpg'),
+    tone: 'teal',
+    title: 'My Profile',
+    sub: 'Account & service address',
+  },
 ];
 
 const DARK_ACCENTS = {
@@ -49,22 +81,30 @@ export default function CustomerHomeScreen() {
   const { user, logout } = useAuth();
   const localizedAlert = useLocalizedAlert();
   const { width } = useWindowDimensions();
+  const scrollRef = useRef(null);
+  const servicesY = useRef(0);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [favorites, setFavorites] = useState({});
 
-  const { data, loading, refreshing, error, reload, refresh } = useLoad(async () => {
-    const [categories, services, notif] = await Promise.all([
-      api('/catalog/categories'),
-      api('/catalog/services').catch(() => []),
-      api('/notifications?limit=1').catch(() => ({ unread: 0 })),
-    ]);
-    return {
-      categories: Array.isArray(categories) ? categories : [],
-      services: Array.isArray(services) ? services : [],
-      unread: notif?.unread || 0,
-    };
-  });
+  const { data, loading, refreshing, error, reload, refresh } = useLoad(
+    async () => {
+      const [categories, services, bookings, notif] = await Promise.all([
+        api('/catalog/categories'),
+        api('/catalog/services').catch(() => []),
+        api('/bookings').catch(() => []),
+        api('/notifications?limit=1').catch(() => ({ unread: 0 })),
+      ]);
+      return {
+        categories: Array.isArray(categories) ? categories : [],
+        services: Array.isArray(services) ? services : [],
+        bookings: Array.isArray(bookings) ? bookings : [],
+        unread: notif?.unread || 0,
+      };
+    },
+    [],
+    { pollInterval: 15000 },
+  );
 
   const confirmLogout = () => {
     localizedAlert('Sign out?', 'You can sign back in with your phone or email anytime.', [
@@ -75,8 +115,15 @@ export default function CustomerHomeScreen() {
 
   const categories = data?.categories || [];
   const services = data?.services || [];
+  const bookings = data?.bookings || [];
   const unread = data?.unread || 0;
   const addressLine = user?.address || user?.city;
+  const activeBookings = bookings.filter((b) => !['Completed', 'Cancelled'].includes(b.status));
+  const completedBookings = bookings.filter((b) => b.status === 'Completed');
+  const nextBooking =
+    activeBookings
+      .slice()
+      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))[0] || null;
 
   const categoryBySlug = useMemo(() => {
     const map = {};
@@ -99,14 +146,9 @@ export default function CustomerHomeScreen() {
 
   const activeCat = activeCategory === 'all' ? null : categoryBySlug[activeCategory];
   const hasFilters = activeCategory !== 'all' || search.trim().length > 0;
-
-  // OLX-style two-column card grid (three columns on wider screens).
   const columns = width >= 700 ? 3 : 2;
   const gridWidth = Math.min(width, 720);
   const cardWidth = (gridWidth - 32 - 12 * (columns - 1)) / columns;
-
-  // Category rail: about 4 full cards plus a peeking next card.
-  const categoryCardWidth = Math.max(72, Math.min(88, Math.floor((width - 32) / 4.6)));
 
   const accentFor = (slug, fallback) => {
     if (c.mode === 'dark') return DARK_ACCENTS[slug] || fallback || c.primary;
@@ -122,65 +164,206 @@ export default function CustomerHomeScreen() {
     setActiveCategory('all');
   };
 
+  const scrollToServices = () => {
+    scrollRef.current?.scrollTo?.({ y: Math.max(servicesY.current - 8, 0), animated: true });
+  };
+
+  const header = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4 }}>
+      <Avatar name={user?.name || 'Customer'} size={42} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ fontSize: 12.5, color: c.muted, fontWeight: '600' }}>
+          Hello, {firstName(user?.name)}
+        </Text>
+        <Text numberOfLines={1} style={{ fontSize: 18, fontWeight: '800', color: c.text, letterSpacing: -0.2 }}>
+          {addressLine || 'Customer Home'}
+        </Text>
+      </View>
+      <IconButton
+        name="notifications-outline"
+        badge={unread}
+        onPress={() => nav.push('Notifications')}
+        accessibilityLabel="Notifications"
+      />
+      <ThemeButton />
+      <IconButton name="log-out-outline" onPress={confirmLogout} accessibilityLabel="Sign out" />
+    </View>
+  );
+
+  if (loading && !data) {
+    return (
+      <Screen
+        contentStyle={{ paddingBottom: 120 }}
+        floatingFooter
+        footer={<CustomerTabs active="home" />}
+      >
+        {header}
+        <Loader label="Loading your dashboard…" />
+      </Screen>
+    );
+  }
+
+  if (!data) {
+    return (
+      <Screen
+        contentStyle={{ paddingBottom: 120 }}
+        floatingFooter
+        footer={<CustomerTabs active="home" />}
+      >
+        {header}
+        <ErrorBox message={error || 'Unable to load your home.'} onRetry={reload} />
+      </Screen>
+    );
+  }
+
+  const careTone = toneColors(c, nextBooking ? 'green' : 'blue');
+  const careCard =
+    c.mode === 'dark'
+      ? nextBooking
+        ? { bg: '#0C2A1E', border: '#1E5C43', iconBg: '#143D2B', iconFg: '#4ADE80' }
+        : { bg: '#0B2236', border: '#18466B', iconBg: '#12304A', iconFg: '#60A5FA' }
+      : { bg: careTone.bg, border: careTone.fg, iconBg: c.surface, iconFg: careTone.fg };
+
   return (
     <Screen
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.primary} colors={[c.primary]} />}
-      contentStyle={{ paddingHorizontal: 0, paddingTop: 0, gap: 0, paddingBottom: 120 }}
+      scrollRef={scrollRef}
+      contentStyle={{ paddingBottom: 120 }}
       floatingFooter
       footer={<CustomerTabs active="home" />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.primary} colors={[c.primary]} />}
     >
-      {/* ---------------------------------------------------- OLX-style top */}
-      <View
-        style={{
-          backgroundColor: c.surface,
-          paddingHorizontal: 16,
-          paddingTop: 10,
-          paddingBottom: 14,
-          borderBottomWidth: 1,
-          borderBottomColor: c.border,
-          gap: 12,
+      {header}
+      {error ? <ErrorBox message={error} onRetry={reload} /> : null}
+
+      <Card
+        onPress={() => {
+          if (nextBooking) nav.push('BookingDetail', { bookingId: nextBooking.id, booking: nextBooking });
+          else scrollToServices();
         }}
+        style={{ gap: 12, backgroundColor: careCard.bg, borderColor: careCard.border }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Avatar name={user?.name || 'Customer'} size={42} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 11.5, color: c.muted, fontWeight: '700' }}>
-              Hi {firstName(user?.name)} · Your location
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 }}>
-              <Ionicons name="location-sharp" size={13} color={c.primary} />
-              <Text numberOfLines={1} style={{ fontSize: 14.5, fontWeight: '800', color: c.text, flex: 1 }}>
-                {addressLine || 'Add your address while booking'}
-              </Text>
-            </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+          <View
+            style={{
+              width: 42,
+              height: 42,
+              borderRadius: 14,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: careCard.iconBg,
+            }}
+          >
+            <Ionicons name={nextBooking ? 'calendar' : 'home'} size={21} color={careCard.iconFg} />
           </View>
-          <IconButton
-            name="notifications-outline"
-            badge={unread}
-            onPress={() => nav.push('Notifications')}
-            accessibilityLabel="Notifications"
-          />
-          <ThemeButton />
-          <IconButton name="log-out-outline" onPress={confirmLogout} accessibilityLabel="Sign out" />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15.5, fontWeight: '800', color: c.text }}>
+              {nextBooking ? nextBooking.serviceName : 'Care at home, made simple'}
+            </Text>
+            <Text style={{ fontSize: 12.4, color: c.muted, lineHeight: 17.5, marginTop: 2 }}>
+              {nextBooking
+                ? `${fmtDay(nextBooking.date)} · ${nextBooking.time} · ${nextBooking.address || ''}`
+                : 'Book trusted MedAlpha nursing, cleaning and physiotherapy visits — and track every step live.'}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={c.muted} />
         </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            borderTopWidth: 1,
+            borderTopColor: c.mode === 'dark' ? careCard.border : c.border,
+            paddingTop: 10,
+            flexWrap: 'wrap',
+          }}
+        >
+          {nextBooking ? (
+            <>
+              <StatusPill
+                status={nextBooking.status}
+                style={{ backgroundColor: c.mode === 'dark' ? careCard.iconBg : c.surface }}
+              />
+              <Text style={{ fontSize: 12, color: c.muted }}>
+                {nextBooking.code} · {inr(nextBooking.total)}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: c.primary }}>Explore services below</Text>
+              <Ionicons name="arrow-down-circle-outline" size={18} color={c.primary} />
+            </>
+          )}
+        </View>
+      </Card>
+
+      <SectionLabel
+        right={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text style={{ color: c.primary, fontSize: 11, fontWeight: '700' }}>5 stats · Swipe</Text>
+            <Ionicons name="chevron-forward" size={14} color={c.primary} />
+          </View>
+        }
+      >
+        At a glance
+      </SectionLabel>
+      <ScrollView
+        horizontal
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToAlignment="start"
+        snapToInterval={94}
+        contentContainerStyle={{ gap: 10, paddingRight: 20 }}
+      >
+        <StatTile c={c} icon="calendar" tone="blue" value={activeBookings.length} label="Active bookings" />
+        <StatTile c={c} icon="check" tone="green" value={completedBookings.length} label="Completed visits" />
+        <StatTile c={c} icon="history" tone="violet" value={bookings.length} label="Total bookings" />
+        <StatTile c={c} icon="medkit" tone="teal" value={services.length} label="Services available" />
+        <StatTile c={c} icon="bell" tone="amber" value={unread} label="Notifications" />
+      </ScrollView>
+
+      <SectionLabel>Quick actions</SectionLabel>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {QUICK_ACTIONS.map((action) => (
+          <QuickActionTile
+            key={action.key}
+            action={action}
+            c={c}
+            onPress={() => {
+              if (action.key === 'book') scrollToServices();
+              else nav.push(action.screen);
+            }}
+          />
+        ))}
+      </View>
+
+      <View onLayout={(event) => { servicesY.current = event.nativeEvent.layout.y; }}>
+        <SectionLabel
+          right={<Text style={{ color: c.muted, fontSize: 11, fontWeight: '700' }}>{filtered.length} services</Text>}
+        >
+          Our services
+        </SectionLabel>
 
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             gap: 8,
-            backgroundColor: c.inputBg,
+            backgroundColor: c.surface,
             borderWidth: 1,
             borderColor: c.border,
             borderRadius: 12,
             paddingHorizontal: 12,
+            marginBottom: 10,
           }}
         >
           <Ionicons name="search" size={18} color={c.muted} />
           <Input
             value={search}
             onChangeText={setSearch}
-            placeholder="Search for services, e.g. nursing, cleaning"
+            placeholder="Search services, e.g. nursing, cleaning"
             autoCapitalize="none"
             autoCorrect={false}
             style={{ flex: 1, borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 0, minHeight: 44 }}
@@ -191,54 +374,27 @@ export default function CustomerHomeScreen() {
             </Pressable>
           ) : null}
         </View>
-      </View>
 
-      <PromoBanner onPress={clearFilters} />
-
-      {/* --------------------------------------------------- category rail */}
-      <View
-        style={{
-          backgroundColor: c.mode === 'dark' ? c.surface : '#FFFFFF',
-          paddingTop: 14,
-          paddingBottom: 12,
-        }}
-      >
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
-        >
-          <CategoryCard
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8, paddingBottom: 10 }}>
+          <CategoryPill
             label="All"
             icon="grid-outline"
             active={activeCategory === 'all'}
             onPress={() => setActiveCategory('all')}
-            width={categoryCardWidth}
           />
           {categories.map((cat) => (
-            <CategoryCard
+            <CategoryPill
               key={cat.id}
               label={cat.label}
               icon={categoryIcon(cat.slug)}
-              active={activeCategory === cat.slug}
               accent={accentFor(cat.slug, cat.color)}
+              active={activeCategory === cat.slug}
               onPress={() => setActiveCategory(cat.slug)}
-              width={categoryCardWidth}
             />
           ))}
         </ScrollView>
-      </View>
 
-      {error ? (
-        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-          <ErrorBox message={error} onRetry={reload} />
-        </View>
-      ) : null}
-
-      {loading && !data ? (
-        <Loader label="Loading services…" />
-      ) : (services.length === 0 && categories.length === 0) ? (
-        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+        {services.length === 0 && categories.length === 0 ? (
           <EmptyState
             icon="medical-outline"
             title="No services available"
@@ -254,61 +410,53 @@ export default function CustomerHomeScreen() {
               />
             }
           />
-        </View>
-      ) : (
-        <>
-          {/* ------------------------------------------- listing heading */}
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'flex-end',
-              justifyContent: 'space-between',
-              gap: 10,
-              paddingHorizontal: 16,
-              marginTop: 16,
-              marginBottom: 10,
-            }}
-          >
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={{ fontSize: 17, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>
-                {activeCategory === 'all' ? 'Fresh recommendations' : activeCat?.label || 'Services'}
-              </Text>
-              <Text style={{ fontSize: 12, color: c.muted, marginTop: 2 }}>
-                {filtered.length} service{filtered.length === 1 ? '' : 's'} available near you
-              </Text>
-            </View>
-            {hasFilters ? (
-              <Pressable onPress={clearFilters} hitSlop={8} accessibilityRole="button">
-                <Text style={{ fontSize: 12.5, fontWeight: '800', color: c.primary }}>See all</Text>
-              </Pressable>
-            ) : null}
-          </View>
-
-          {filtered.length === 0 ? (
-            <View style={{ paddingHorizontal: 16 }}>
-              <EmptyState
-                icon="search-outline"
-                title="No matching services"
-                text="Try a different search term or pick another category."
-                action={
-                  <Button
-                    title="Clear filters"
-                    variant="outline"
-                    size="sm"
-                    full={false}
-                    icon="refresh-outline"
-                    onPress={clearFilters}
-                  />
-                }
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            icon="search-outline"
+            title="No matching services"
+            text="Try a different search term or pick another category."
+            action={
+              <Button
+                title="Clear filters"
+                variant="outline"
+                size="sm"
+                full={false}
+                icon="refresh-outline"
+                onPress={clearFilters}
               />
+            }
+          />
+        ) : (
+          <>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                marginBottom: 10,
+              }}
+            >
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: c.text, letterSpacing: -0.2 }}>
+                  {activeCategory === 'all' ? 'Fresh recommendations' : activeCat?.label || 'Services'}
+                </Text>
+                <Text style={{ fontSize: 12, color: c.muted, marginTop: 2 }}>
+                  {filtered.length} service{filtered.length === 1 ? '' : 's'} available near you
+                </Text>
+              </View>
+              {hasFilters ? (
+                <Pressable onPress={clearFilters} hitSlop={8} accessibilityRole="button">
+                  <Text style={{ fontSize: 12.5, fontWeight: '800', color: c.primary }}>See all</Text>
+                </Pressable>
+              ) : null}
             </View>
-          ) : (
+
             <View
               style={{
                 flexDirection: 'row',
                 flexWrap: 'wrap',
                 gap: 12,
-                paddingHorizontal: 16,
                 justifyContent: 'center',
               }}
             >
@@ -334,7 +482,6 @@ export default function CustomerHomeScreen() {
                       },
                     ]}
                   >
-                    {/* image area */}
                     <View
                       style={{
                         height: Math.min(cardWidth * 0.7, 160),
@@ -424,7 +571,6 @@ export default function CustomerHomeScreen() {
                       </Pressable>
                     </View>
 
-                    {/* OLX-style listing details: price first, then title, then meta */}
                     <View style={{ paddingHorizontal: 10, paddingTop: 9, paddingBottom: 10, gap: 4 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                         <Text
@@ -475,195 +621,158 @@ export default function CustomerHomeScreen() {
                 );
               })}
             </View>
-          )}
-        </>
-      )}
-
-      {/* -------------------------------------------------- voice notice */}
-      <View style={{ paddingHorizontal: 16, marginTop: 18 }}>
-        <Notice
-          tone="blue"
-          icon="volume-high-outline"
-          title="Voice assistance in 6 languages"
-          text="Open any service and tap the language chips to hear the details in Tamil, English, Malayalam, Kannada, Telugu or Hindi."
-        />
+          </>
+        )}
       </View>
 
-      {/* ---------------------------------------------------- how it works */}
-      <View style={{ marginTop: 18 }}>
-        <Text
-          style={{
-            fontSize: 17,
-            fontWeight: '800',
-            color: c.text,
-            letterSpacing: -0.3,
-            paddingHorizontal: 16,
-            marginBottom: 10,
-          }}
-        >
-          How Trunestt works
-        </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
-          {STEPS.map((step, index) => (
-            <View
-              key={step.title}
-              style={[
-                styles.stepCard,
-                { backgroundColor: c.surface, borderColor: c.border, shadowColor: c.shadow },
-              ]}
-            >
-              <View
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 12,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: c.primarySoft,
-                }}
-              >
-                <Ionicons name={step.icon} size={18} color={c.primary} />
-              </View>
-              <Text style={{ fontSize: 13.5, fontWeight: '800', color: c.text, marginTop: 8 }}>
-                {index + 1}. {step.title}
-              </Text>
-              <Text style={{ fontSize: 12, color: c.muted, marginTop: 2, lineHeight: 17 }}>{step.text}</Text>
-            </View>
-          ))}
-        </ScrollView>
-      </View>
+      <Notice
+        tone="blue"
+        icon="volume-high-outline"
+        title="Voice assistance in 6 languages"
+        text="Open any service and tap the language chips to hear the details in Tamil, English, Malayalam, Kannada, Telugu or Hindi."
+      />
     </Screen>
   );
 }
 
-function PromoBanner({ onPress }) {
+function StatTile({ icon, tone, value, label, c }) {
+  const t = toneColors(c, tone);
   return (
-    <View style={{ paddingHorizontal: 10, paddingTop: 10 }}>
-      <LinearGradient
-        colors={['#075CE5', '#0879F9', '#06A5E8']}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
+    <View
+      style={{
+        width: 84,
+        height: 104,
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        paddingVertical: 5,
+        flexShrink: 0,
+      }}
+    >
+      <View
         style={{
-          minHeight: 128,
-          borderRadius: 16,
-          overflow: 'hidden',
+          width: 42,
+          height: 42,
+          borderRadius: 12,
+          alignItems: 'center',
           justifyContent: 'center',
-          paddingHorizontal: 18,
-          paddingVertical: 14,
+          backgroundColor: t.bg,
         }}
       >
-        <View
-          style={{
-            position: 'absolute',
-            right: -14,
-            top: -34,
-            width: 144,
-            height: 144,
-            borderRadius: 72,
-            backgroundColor: 'rgba(255,255,255,0.12)',
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            right: 24,
-            bottom: -34,
-            width: 96,
-            height: 96,
-            borderRadius: 48,
-            backgroundColor: 'rgba(255,255,255,0.1)',
-          }}
-        />
-        <View style={{ width: '76%' }}>
-          <Text style={{ color: '#D5F56B', fontSize: 10, fontWeight: '900', letterSpacing: 1.1 }}>
-            TRUNESTT HOME CARE
-          </Text>
-          <Text style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 26, fontWeight: '900', marginTop: 4 }}>
-            Care at home,{'\n'}made simple.
-          </Text>
-          <Pressable
-            onPress={onPress}
-            accessibilityRole="button"
-            style={({ pressed }) => ({
-              alignSelf: 'flex-start',
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 5,
-              marginTop: 9,
-              borderRadius: 20,
-              backgroundColor: '#D5F56B',
-              paddingHorizontal: 11,
-              paddingVertical: 6,
-              opacity: pressed ? 0.82 : 1,
-            })}
-          >
-            <Text style={{ color: '#073A89', fontSize: 11.5, fontWeight: '900' }}>Explore services</Text>
-            <Ionicons name="arrow-forward-circle" size={15} color="#073A89" />
-          </Pressable>
-        </View>
-        <View
-          style={{
-            position: 'absolute',
-            right: 17,
-            top: 31,
-            width: 58,
-            height: 58,
-            borderRadius: 18,
-            backgroundColor: 'rgba(255,255,255,0.2)',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transform: [{ rotate: '8deg' }],
-          }}
+        <FontAwesome name={icon} size={19} color={t.fg} />
+      </View>
+      <View style={{ alignItems: 'center', width: '100%', marginTop: 5 }}>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: c.text, lineHeight: 19 }}>{value}</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.78}
+          style={{ width: '100%', textAlign: 'center', fontSize: 10, color: c.muted, lineHeight: 12, marginTop: 1 }}
         >
-          <Ionicons name="medkit" size={34} color="#FFFFFF" />
-        </View>
-      </LinearGradient>
+          {label}
+        </Text>
+      </View>
     </View>
   );
 }
 
-function CategoryCard({ label, icon, active, onPress, accent, width }) {
+function QuickActionTile({ action, c, onPress }) {
+  const t = toneColors(c, action.tone);
+  const progress = useRef(new Animated.Value(0)).current;
+  const hovered = useRef(false);
+  const animateTo = (active) => {
+    Animated.spring(progress, {
+      toValue: active ? 1 : 0,
+      speed: 22,
+      bounciness: 4,
+      useNativeDriver: false,
+    }).start();
+  };
+  const backgroundColor = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [c.surface, t.bg],
+  });
+  const borderColor = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [c.border, t.fg],
+  });
+  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.985] });
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onHoverIn={() => {
+        hovered.current = true;
+        animateTo(true);
+      }}
+      onHoverOut={() => {
+        hovered.current = false;
+        animateTo(false);
+      }}
+      onPressIn={() => animateTo(true)}
+      onPressOut={() => animateTo(hovered.current)}
+      accessibilityRole="button"
+      accessibilityLabel={`${action.title}. ${action.sub}`}
+      style={{ flexBasis: '48%', flexGrow: 1, minWidth: 0 }}
+    >
+      <Animated.View
+        style={{
+          justifyContent: 'flex-start',
+          backgroundColor,
+          borderWidth: 1,
+          borderColor,
+          borderRadius: 18,
+          padding: 0,
+          overflow: 'hidden',
+          shadowColor: c.shadow,
+          shadowOpacity: c.mode === 'dark' ? 0.18 : 0.04,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 3 },
+          elevation: 1,
+          transform: [{ scale }],
+        }}
+      >
+        <View
+          style={{
+            width: '100%',
+            aspectRatio: 1.6,
+            overflow: 'hidden',
+            borderRadius: 14,
+          }}
+        >
+          <Image source={action.image} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+        </View>
+        <View style={{ paddingHorizontal: 10, paddingVertical: 9 }}>
+          <Text numberOfLines={1} style={{ fontSize: 13.8, fontWeight: '800', color: c.text }}>{action.title}</Text>
+          <Text numberOfLines={2} style={{ fontSize: 11.5, color: c.muted, marginTop: 2, lineHeight: 15 }}>{action.sub}</Text>
+        </View>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+function CategoryPill({ label, icon, active, onPress, accent }) {
   const { c } = useTheme();
-  const dark = c.mode === 'dark';
   const accentColor = accent || c.primary;
-  const tileWidth = Math.min(66, width);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       style={({ pressed }) => ({
-        width,
+        flexDirection: 'row',
         alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: active ? accentColor : c.border,
+        backgroundColor: active ? withAlpha(accentColor, 0.14) || c.primarySoft : c.surface,
         opacity: pressed ? 0.82 : 1,
       })}
     >
-      <View
-        style={{
-          width: tileWidth,
-          height: 64,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 9,
-          backgroundColor: dark ? c.surface3 : '#F4F5F6',
-          borderWidth: active ? 1.5 : 0,
-          borderColor: active ? accentColor : 'transparent',
-        }}
-      >
-        <Ionicons name={icon} size={34} color={accentColor} />
-      </View>
-      <Text
-        numberOfLines={2}
-        style={{
-          marginTop: 5,
-          fontSize: 10.5,
-          fontWeight: active ? '700' : '600',
-          color: dark ? c.text : '#111111',
-          textAlign: 'center',
-          lineHeight: 13,
-          minHeight: 26,
-        }}
-      >
+      <Ionicons name={icon} size={15} color={active ? accentColor : c.muted} />
+      <Text style={{ fontSize: 12.5, fontWeight: active ? '800' : '600', color: active ? accentColor : c.text }}>
         {label}
       </Text>
     </Pressable>
@@ -679,15 +788,5 @@ const styles = StyleSheet.create({
     shadowRadius: 9,
     shadowOffset: { width: 0, height: 4 },
     elevation: 3,
-  },
-  stepCard: {
-    width: 180,
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 12,
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
   },
 });

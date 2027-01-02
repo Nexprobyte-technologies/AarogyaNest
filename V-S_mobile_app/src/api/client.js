@@ -5,8 +5,10 @@ import { APP_MODE } from '../appMode.js';
 
 const metroHost = Constants.expoConfig?.hostUri?.replace(/:\d+$/, '');
 const androidHost = Constants.isDevice ? metroHost || 'localhost' : '10.0.2.2';
+const PROD_API_URL = 'https://aarogyanest.vercel.app/api';
+const CONFIGURED_API_URL = process.env.EXPO_PUBLIC_API_URL || (!__DEV__ ? PROD_API_URL : '');
 const DEFAULT_BASE =
-  process.env.EXPO_PUBLIC_API_URL ||
+  CONFIGURED_API_URL ||
   (Platform.OS === 'android' ? `http://${androidHost}:4000/api` : 'http://localhost:4000/api');
 const BASE_KEY = `aarogyanest_${APP_MODE}_api_base`;
 const TOKEN_KEY = `aarogyanest_${APP_MODE}_token`;
@@ -67,7 +69,7 @@ export async function loadStoredSettings() {
   // A production build with a configured API URL must always use that URL.
   // Never reuse a server address saved by an older dev build (10.0.2.2, localhost,
   // LAN IP, etc.), otherwise the APK can silently keep reading a local database.
-  if (process.env.EXPO_PUBLIC_API_URL) {
+  if (CONFIGURED_API_URL) {
     apiBase = DEFAULT_BASE.replace(/\/+$/, '');
     try {
       await AsyncStorage.removeItem(BASE_KEY);
@@ -90,12 +92,12 @@ export async function loadStoredSettings() {
 
     const isLegacyAndroidLoopback =
       Platform.OS === 'android' &&
-      !process.env.EXPO_PUBLIC_API_URL &&
+      !CONFIGURED_API_URL &&
       /^https?:\/\/(?:localhost|127\.0\.0\.1):4000\/api$/i.test(normalized);
     const isLegacyAndroidEmulatorHost =
       Platform.OS === 'android' &&
       Constants.isDevice &&
-      !process.env.EXPO_PUBLIC_API_URL &&
+      !CONFIGURED_API_URL &&
       /^https?:\/\/10\.0\.2\.2:4000\/api$/i.test(normalized);
 
     apiBase = isLegacyAndroidLoopback || isLegacyAndroidEmulatorHost ? DEFAULT_BASE : normalized;
