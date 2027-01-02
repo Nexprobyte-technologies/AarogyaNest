@@ -742,8 +742,8 @@ function QuickActionTile({ action, c, onPress }) {
           <Image source={action.image} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         </View>
         <View style={{ paddingHorizontal: 10, paddingVertical: 9 }}>
-          <Text numberOfLines={1} style={{ fontSize: 13.8, fontWeight: '800', color: c.text }}>{action.title}</Text>
-          <Text numberOfLines={2} style={{ fontSize: 11.5, color: c.muted, marginTop: 2, lineHeight: 15 }}>{action.sub}</Text>
+          <Text numberOfLines={1} style={{ fontSize: 13.8, fontWeight: '800', color: c.text, lineHeight: 18 }}>{action.title}</Text>
+          <Text numberOfLines={2} style={{ fontSize: 11.5, color: c.muted, marginTop: 2, lineHeight: 15, minHeight: 30 }}>{action.sub}</Text>
         </View>
       </Animated.View>
     </Pressable>
