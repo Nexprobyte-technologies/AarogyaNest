@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Animated, Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Text } from '../../components/LocalizedText.jsx';
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.js';
 import { useNav } from '../../navigation/NavContext.js';
@@ -29,28 +29,28 @@ import {
 const QUICK_ACTIONS = [
   {
     screen: 'StaffWorks',
-    icon: 'briefcase-outline',
+    image: require('../../../assets/quick-actions/available-work.jpg'),
     tone: 'blue',
     title: 'Available Work',
     sub: 'Accept open duties from the pool',
   },
   {
     screen: 'StaffDuties',
-    icon: 'clipboard-outline',
+    image: require('../../../assets/quick-actions/my-duties.jpg'),
     tone: 'violet',
     title: 'My Duties',
     sub: 'Punch in, start & complete visits',
   },
   {
     screen: 'StaffExtraHours',
-    icon: 'time-outline',
+    image: require('../../../assets/quick-actions/extra-hours.jpg'),
     tone: 'amber',
     title: 'Extra Hours',
     sub: 'Track your requests & approvals',
   },
   {
     screen: 'StaffReports',
-    icon: 'document-text-outline',
+    image: require('../../../assets/quick-actions/my-reports.jpg'),
     tone: 'teal',
     title: 'My Reports',
     sub: 'Patient reports you submitted',
@@ -62,31 +62,36 @@ function StatTile({ icon, tone, value, label, c }) {
   return (
     <View
       style={{
-        flexBasis: '30%',
-        flexGrow: 1,
-        backgroundColor: c.surface,
-        borderWidth: 1,
-        borderColor: c.border,
-        borderRadius: 16,
-        padding: 12,
-        gap: 7,
+        width: 84,
+        height: 104,
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        paddingVertical: 5,
+        flexShrink: 0,
       }}
     >
       <View
         style={{
-          width: 34,
-          height: 34,
-          borderRadius: 11,
+          width: 42,
+          height: 42,
+          borderRadius: 12,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: t.bg,
         }}
       >
-        <Ionicons name={icon} size={17} color={t.fg} />
+        <FontAwesome name={icon} size={19} color={t.fg} />
       </View>
-      <View>
-        <Text style={{ fontSize: 19, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>{value}</Text>
-        <Text style={{ fontSize: 11.5, color: c.muted, marginTop: 1, lineHeight: 15 }}>{label}</Text>
+      <View style={{ alignItems: 'center', width: '100%', marginTop: 5 }}>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: c.text, lineHeight: 19 }}>{value}</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.78}
+          style={{ width: '100%', textAlign: 'center', fontSize: 10, color: c.muted, lineHeight: 12, marginTop: 1 }}
+        >
+          {label}
+        </Text>
       </View>
     </View>
   );
@@ -119,6 +124,8 @@ export default function StaffHomeScreen() {
   const stats = data?.stats || {};
   const available = Boolean(staff.available);
   const duties = data?.duties || [];
+  const inService = duties.filter((duty) => duty.status === 'In Service').length;
+  const onTheWay = duties.filter((duty) => duty.status === 'On the Way').length;
 
   const confirmLogout = () => {
     localizedAlert('Sign out?', 'You can sign back in with your staff account anytime.', [
@@ -192,6 +199,12 @@ export default function StaffHomeScreen() {
   }
 
   const availTone = toneColors(c, available ? 'green' : 'amber');
+  const availCard =
+    c.mode === 'dark'
+      ? available
+        ? { bg: '#0C2A1E', border: '#1E5C43', iconBg: '#143D2B', iconFg: '#4ADE80' }
+        : { bg: '#2A1E0A', border: '#5C4414', iconBg: '#3A2A0E', iconFg: '#FBBF24' }
+      : { bg: availTone.bg, border: availTone.fg, iconBg: c.surface, iconFg: availTone.fg };
 
   return (
     <Screen
@@ -200,7 +213,7 @@ export default function StaffHomeScreen() {
       {header}
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
 
-      <Card style={{ gap: 12, borderColor: availTone.fg }}>
+      <Card style={{ gap: 12, backgroundColor: availCard.bg, borderColor: availCard.border }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
           <View
             style={{
@@ -209,13 +222,13 @@ export default function StaffHomeScreen() {
               borderRadius: 14,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: availTone.bg,
+              backgroundColor: availCard.iconBg,
             }}
           >
             <Ionicons
               name={available ? 'checkmark-circle' : 'moon-outline'}
               size={21}
-              color={availTone.fg}
+              color={availCard.iconFg}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -237,65 +250,52 @@ export default function StaffHomeScreen() {
             justifyContent: 'space-between',
             gap: 8,
             borderTopWidth: 1,
-            borderTopColor: c.border,
+            borderTopColor: c.mode === 'dark' ? availCard.border : c.border,
             paddingTop: 10,
             flexWrap: 'wrap',
           }}
         >
-          <StatusPill status={staff.status || (available ? 'Available' : 'On Duty')} />
+          <StatusPill
+            status={staff.status || (available ? 'Available' : 'On Duty')}
+            style={{ backgroundColor: c.mode === 'dark' ? availCard.iconBg : c.surface }}
+          />
           <Text style={{ fontSize: 12, color: c.muted }}>
             {[staff.skill, staff.experience].filter(Boolean).join(' · ') || 'Staff Partner'}
           </Text>
         </View>
       </Card>
 
-      <SectionLabel>At a glance</SectionLabel>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <StatTile c={c} icon="briefcase-outline" tone="blue" value={stats.duties ?? duties.length} label="Active duties" />
-        <StatTile c={c} icon="checkmark-done-outline" tone="green" value={stats.completed ?? 0} label="Completed visits" />
-        <StatTile c={c} icon="time-outline" tone="amber" value={stats.pendingExtra ?? 0} label="Pending extra hours" />
-      </View>
+      <SectionLabel
+        right={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text style={{ color: c.primary, fontSize: 11, fontWeight: '700' }}>5 stats · Swipe</Text>
+            <Ionicons name="chevron-forward" size={14} color={c.primary} />
+          </View>
+        }
+      >
+        At a glance
+      </SectionLabel>
+      <ScrollView
+        horizontal
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToAlignment="start"
+        snapToInterval={94}
+        contentContainerStyle={{ gap: 10, paddingRight: 20 }}
+      >
+        <StatTile c={c} icon="briefcase" tone="blue" value={stats.duties ?? duties.length} label="Active duties" />
+        <StatTile c={c} icon="check" tone="green" value={stats.completed ?? 0} label="Completed visits" />
+        <StatTile c={c} icon="clock-o" tone="amber" value={stats.pendingExtra ?? 0} label="Pending extra hours" />
+        <StatTile c={c} icon="location-arrow" tone="violet" value={onTheWay} label="On the way" />
+        <StatTile c={c} icon="medkit" tone="teal" value={inService} label="In service" />
+      </ScrollView>
 
       <SectionLabel>Quick actions</SectionLabel>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {QUICK_ACTIONS.map((action) => {
-          const t = toneColors(c, action.tone);
-          return (
-            <Pressable
-              key={action.screen}
-              onPress={() => nav.push(action.screen)}
-              accessibilityRole="button"
-              style={({ pressed }) => ({
-                flexBasis: '47%',
-                flexGrow: 1,
-                backgroundColor: c.surface,
-                borderWidth: 1,
-                borderColor: c.border,
-                borderRadius: 16,
-                padding: 13,
-                gap: 8,
-                opacity: pressed ? 0.85 : 1,
-              })}
-            >
-              <View
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 13,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: t.bg,
-                }}
-              >
-                <Ionicons name={action.icon} size={19} color={t.fg} />
-              </View>
-              <View>
-                <Text style={{ fontSize: 13.8, fontWeight: '800', color: c.text }}>{action.title}</Text>
-                <Text style={{ fontSize: 11.8, color: c.muted, marginTop: 1, lineHeight: 16 }}>{action.sub}</Text>
-              </View>
-            </Pressable>
-          );
-        })}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 }}>
+        {QUICK_ACTIONS.map((action) => (
+          <QuickActionTile key={action.screen} action={action} c={c} onPress={() => nav.push(action.screen)} />
+        ))}
       </View>
 
       <SectionLabel
@@ -366,5 +366,80 @@ export default function StaffHomeScreen() {
         text="No subscription is ever needed for staff partners. Only vendor companies pay for a plan."
       />
     </Screen>
+  );
+}
+
+function QuickActionTile({ action, c, onPress }) {
+  const t = toneColors(c, action.tone);
+  const progress = useRef(new Animated.Value(0)).current;
+  const hovered = useRef(false);
+  const animateTo = (active) => {
+    Animated.spring(progress, {
+      toValue: active ? 1 : 0,
+      speed: 22,
+      bounciness: 4,
+      useNativeDriver: false,
+    }).start();
+  };
+  const backgroundColor = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [c.surface, t.bg],
+  });
+  const borderColor = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [c.border, t.fg],
+  });
+  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.985] });
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onHoverIn={() => {
+        hovered.current = true;
+        animateTo(true);
+      }}
+      onHoverOut={() => {
+        hovered.current = false;
+        animateTo(false);
+      }}
+      onPressIn={() => animateTo(true)}
+      onPressOut={() => animateTo(hovered.current)}
+      accessibilityRole="button"
+      accessibilityLabel={`${action.title}. ${action.sub}`}
+      style={{ flexBasis: '44%', flexGrow: 0, minWidth: 0 }}
+    >
+      <Animated.View
+        style={{
+          justifyContent: 'flex-start',
+          backgroundColor,
+          borderWidth: 1,
+          borderColor,
+          borderRadius: 18,
+          padding: 0,
+          overflow: 'hidden',
+          shadowColor: c.shadow,
+          shadowOpacity: c.mode === 'dark' ? 0.18 : 0.04,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 3 },
+          elevation: 1,
+          transform: [{ scale }],
+        }}
+      >
+        <View
+          style={{
+            width: '100%',
+            aspectRatio: 1.6,
+            overflow: 'hidden',
+            borderRadius: 14,
+          }}
+        >
+          <Image source={action.image} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+        </View>
+        <View style={{ paddingHorizontal: 10, paddingVertical: 9 }}>
+          <Text numberOfLines={1} style={{ fontSize: 13.8, fontWeight: '800', color: c.text }}>{action.title}</Text>
+          <Text numberOfLines={2} style={{ fontSize: 11.5, color: c.muted, marginTop: 2, lineHeight: 15 }}>{action.sub}</Text>
+        </View>
+      </Animated.View>
+    </Pressable>
   );
 }
