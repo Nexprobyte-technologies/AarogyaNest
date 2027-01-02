@@ -499,10 +499,11 @@ function QuickActionTile({ action, c, onPress }) {
       onPressOut={() => animateTo(hovered.current)}
       accessibilityRole="button"
       accessibilityLabel={`${action.title}. ${action.sub}`}
-      style={{ flexBasis: '48%', flexGrow: 1, minWidth: 0 }}
+      style={{ width: '48%', minWidth: 0 }}
     >
       <Animated.View
         style={{
+          height: 166,
           justifyContent: 'flex-start',
           backgroundColor,
           borderWidth: 1,
@@ -521,16 +522,16 @@ function QuickActionTile({ action, c, onPress }) {
         <View
           style={{
             width: '100%',
-            aspectRatio: 1.6,
+            height: 96,
             overflow: 'hidden',
             borderRadius: 14,
           }}
         >
           <Image source={action.image} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         </View>
-        <View style={{ paddingHorizontal: 10, paddingVertical: 9 }}>
-          <Text numberOfLines={1} style={{ fontSize: 13.8, fontWeight: '800', color: c.text, lineHeight: 18 }}>{action.title}</Text>
-          <Text numberOfLines={2} style={{ fontSize: 11.5, color: c.muted, marginTop: 2, lineHeight: 15, minHeight: 30 }}>{action.sub}</Text>
+        <View style={{ flex: 1, paddingHorizontal: 10, paddingVertical: 9 }}>
+          <Text numberOfLines={1} style={{ fontSize: 13.8, fontWeight: '800', color: c.text, lineHeight: 18, height: 18 }}>{action.title}</Text>
+          <Text numberOfLines={2} style={{ fontSize: 11.5, color: c.muted, marginTop: 2, lineHeight: 15, height: 30 }}>{action.sub}</Text>
         </View>
       </Animated.View>
     </Pressable>
