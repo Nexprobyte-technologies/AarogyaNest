@@ -292,7 +292,7 @@ export default function StaffHomeScreen() {
       </ScrollView>
 
       <SectionLabel>Quick actions</SectionLabel>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {QUICK_ACTIONS.map((action) => (
           <QuickActionTile key={action.screen} action={action} c={c} onPress={() => nav.push(action.screen)} />
         ))}
@@ -406,7 +406,7 @@ function QuickActionTile({ action, c, onPress }) {
       onPressOut={() => animateTo(hovered.current)}
       accessibilityRole="button"
       accessibilityLabel={`${action.title}. ${action.sub}`}
-      style={{ flexBasis: '44%', flexGrow: 0, minWidth: 0 }}
+      style={{ flexBasis: '48%', flexGrow: 1, minWidth: 0 }}
     >
       <Animated.View
         style={{
